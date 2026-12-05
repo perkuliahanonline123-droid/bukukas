@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sistem Pencatatan &amp; Rekap Data</title>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('sysdata_theme_pref') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes fadeScale {
+      from { opacity: 0; transform: scale(0.97) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal { animation: fadeScale 0.18s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-100 dark:bg-zinc-950 text-slate-800 dark:text-zinc-100 transition-colors duration-200 min-h-screen">
+
+  <!-- ==================== WRAPPER APLIKASI UTAMA ==================== -->
+  <div id="appWrapper" class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- ==================== SIDEBAR DESKTOP ==================== -->
+    <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-slate-900 dark:bg-zinc-900 text-slate-100 border-r border-slate-800 dark:border-zinc-800 z-30">
+      <div class="px-5 py-5 flex items-center gap-3 border-b border-slate-800 dark:border-zinc-800">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg shadow-emerald-500/20">
+          D
+        </div>
+        <div>
+          <div class="font-bold text-base tracking-tight text-white">DataTrack</div>
+          <div class="text-[11px] text-slate-400">Sistem Pencatatan &amp; Rekap</div>
+        </div>
+      </div>
+
+      <!-- Pemilih Grup Aktif -->
+      <div class="p-4 border-b border-slate-800 dark:border-zinc-800">
+        <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 mb-1.5">Grup Aktif</div>
+        <button onclick="openGroupModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800/90 dark:bg-zinc-800 hover:bg-slate-800 border border-slate-700/70 transition text-left">
+          <div class="min-w-0">
+            <div id="sidebarGroupName" class="font-semibold text-sm text-white truncate">Umum</div>
+            <div id="sidebarGroupBal" class="text-xs text-emerald-400 font-medium mt-0.5">Saldo: 0</div>
+          </div>
+          <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Navigasi Utama -->
+      <nav class="flex-1 px-3 py-4 space-y-1 text-sm overflow-y-auto">
+        <button data-nav="records" onclick="switchView('records')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          <span>Daftar Data</span>
+        </button>
+        <button data-nav="calendar" onclick="switchView('calendar')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>Kalender</span>
+        </button>
+        <button data-nav="summary" onclick="switchView('summary')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+          <span>Ringkasan &amp; Rekap</span>
+        </button>
+        <button onclick="openGroupModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800/70 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          <span>Kelola Grup</span>
+        </button>
+      </nav>
+
+      <!-- Footer Sidebar -->
+      <div class="p-3 border-t border-slate-800 dark:border-zinc-800 space-y-1.5 text-xs">
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="exportToPDF()" class="py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium flex items-center justify-center gap-1.5">
+            <span class="text-rose-400 font-bold">PDF</span> Unduh
+          </button>
+          <button onclick="exportToExcel()" class="py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium flex items-center justify-center gap-1.5">
+            <span class="text-emerald-400 font-bold">XLS</span> Unduh
+          </button>
+        </div>
+        <button onclick="toggleDarkMode()" class="w-full py-2 px-3 rounded-lg bg-slate-800/60 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
+          <span>Tema Tampilan</span>
+          <span id="themeBadgeDesktop" class="px-2 py-0.5 rounded bg-slate-700 text-white font-semibold">Terang</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== AREA KONTEN UTAMA ==================== -->
+    <div class="flex-1 md:pl-64 flex flex-col min-h-screen pb-24 md:pb-8">
+
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-20 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800">
+        <div class="max-w-5xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-3">
+          <!-- Kiri: Brand & Selector Grup -->
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="md:hidden w-8 h-8 rounded-lg bg-emerald-600 text-white font-black flex items-center justify-center shrink-0">D</div>
+            <button onclick="openGroupModal()" class="h-9 flex items-center gap-2 px-2.5 sm:px-3 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200/70 dark:hover:bg-zinc-700/70 transition min-w-0">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+              <span id="headerGroupTitle" class="font-bold text-sm sm:text-base truncate max-w-[110px] sm:max-w-[200px]">Umum</span>
+              <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+          </div>
+
+          <!-- Tengah: Kolom Pencarian Cepat Desktop -->
+          <div class="hidden sm:flex flex-1 max-w-md h-9 items-center bg-slate-100 dark:bg-zinc-800 rounded-xl px-3 border border-transparent focus-within:border-emerald-500 transition">
+            <svg class="w-4 h-4 text-slate-400 mr-2 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/></svg>
+            <input id="searchInputDesktop" type="text" oninput="handleSearchInput(this.value)" placeholder="Cari catatan, jumlah..." class="w-full bg-transparent text-xs sm:text-sm focus:outline-none" />
+            <button id="btnClearSearchDesktop" onclick="clearSearch()" class="hidden text-slate-400 hover:text-slate-600 ml-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <!-- Kanan: Tombol Aksi Cepat & Refresh Semua Perangkat -->
+          <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <button onclick="openRecordModal('in')" class="hidden md:inline-flex h-9 items-center gap-1.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+              <span>+ Masuk</span>
+            </button>
+            <button onclick="openRecordModal('out')" class="hidden md:inline-flex h-9 items-center gap-1.5 px-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
+              <span>- Keluar</span>
+            </button>
+
+            <!-- Tombol Refresh Semua Perangkat -->
+            <button id="btnGlobalRefresh" onclick="forceRefreshAllDevices()" class="w-9 h-9 inline-flex items-center justify-center rounded-xl md:border md:border-slate-200 md:dark:border-zinc-700 md:bg-slate-50 md:dark:bg-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-700/80 text-slate-600 dark:text-zinc-300 transition shrink-0" title="Refresh & Sinkronkan Semua Perangkat">
+              <svg id="iconGlobalRefresh" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+            </button>
+
+            <!-- Tombol Icon Mobile -->
+            <button onclick="toggleMobileSearch()" class="sm:hidden w-9 h-9 inline-flex items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 shrink-0" title="Cari">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/></svg>
+            </button>
+            <button onclick="openModal('exportModal')" class="md:hidden w-9 h-9 inline-flex items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 shrink-0" title="Laporan">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            </button>
+            <button onclick="toggleDarkMode()" class="md:hidden w-9 h-9 inline-flex items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 shrink-0" title="Mode Terang/Gelap">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search Bar Khusus Mobile -->
+        <div id="mobileSearchBox" class="hidden sm:hidden px-4 pb-3">
+          <div class="flex items-center bg-slate-100 dark:bg-zinc-800 rounded-xl px-3 py-2">
+            <svg class="w-4 h-4 text-slate-400 mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/></svg>
+            <input id="searchInputMobile" type="text" oninput="handleSearchInput(this.value)" placeholder="Cari catatan..." class="w-full bg-transparent text-sm focus:outline-none" />
+            <button onclick="clearSearch(); toggleMobileSearch()" class="text-xs text-slate-500 font-semibold ml-2">Tutup</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Banner Status Sinkronisasi -->
+      <div id="syncBanner" class="hidden bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 text-xs px-4 py-1.5 border-b border-emerald-200 dark:border-emerald-800">
+        <div class="max-w-5xl mx-auto flex items-center justify-between">
+          <span id="syncBannerText">Menyinkronkan data...</span>
+          <span id="syncBannerDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+        </div>
+      </div>
+
+      <!-- Container Utama -->
+      <div class="max-w-5xl w-full mx-auto px-4 pt-4 space-y-4 flex-1">
+
+        <!-- 3 Kartu KPI Ringkasan (Total Masuk | Total Keluar | Saldo) -->
+        <section class="grid grid-cols-3 gap-2.5 sm:gap-4">
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl p-3 sm:p-4 border border-slate-200/80 dark:border-zinc-800 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-zinc-400">Total Masuk</span>
+              <span class="hidden sm:inline-flex w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 items-center justify-center text-xs font-bold">&darr;</span>
+            </div>
+            <div id="kpiTotalIn" class="text-sm sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 truncate">0</div>
+          </div>
+
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl p-3 sm:p-4 border border-slate-200/80 dark:border-zinc-800 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-zinc-400">Total Keluar</span>
+              <span class="hidden sm:inline-flex w-6 h-6 rounded-lg bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 items-center justify-center text-xs font-bold">&uarr;</span>
+            </div>
+            <div id="kpiTotalOut" class="text-sm sm:text-xl font-extrabold text-rose-600 dark:text-rose-400 mt-1 truncate">0</div>
+          </div>
+
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl p-3 sm:p-4 border border-slate-200/80 dark:border-zinc-800 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-zinc-400">Saldo</span>
+              <span class="hidden sm:inline-flex w-6 h-6 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 items-center justify-center text-xs font-bold">=</span>
+            </div>
+            <div id="kpiBalance" class="text-sm sm:text-xl font-extrabold text-slate-900 dark:text-white mt-1 truncate">0</div>
+          </div>
+        </section>
+
+        <!-- Filter Periode & Navigasi Tanggal -->
+        <section id="periodControlBar" class="bg-white dark:bg-zinc-900 rounded-2xl p-2.5 border border-slate-200/80 dark:border-zinc-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-1 bg-slate-100 dark:bg-zinc-800 p-1 rounded-xl overflow-x-auto no-scrollbar">
+            <button data-period="all" onclick="setPeriod('all')" class="period-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Semua</button>
+            <button data-period="daily" onclick="setPeriod('daily')" class="period-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Harian</button>
+            <button data-period="weekly" onclick="setPeriod('weekly')" class="period-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Mingguan</button>
+            <button data-period="monthly" onclick="setPeriod('monthly')" class="period-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Bulanan</button>
+            <button data-period="yearly" onclick="setPeriod('yearly')" class="period-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Tahunan</button>
+          </div>
+
+          <div class="flex items-center justify-between sm:justify-end gap-2 px-1">
+            <button id="btnPrevPeriod" onclick="shiftPeriod(-1)" class="p-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 invisible">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <span id="periodRangeLabel" class="text-xs font-bold text-slate-700 dark:text-zinc-300">Semua Periode</span>
+            <button id="btnNextPeriod" onclick="shiftPeriod(1)" class="p-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 invisible">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 1: DAFTAR DATA ==================== -->
+        <main id="viewRecords" class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-sm overflow-hidden">
+          <div class="grid grid-cols-12 px-4 py-3 bg-slate-50 dark:bg-zinc-800/70 border-b border-slate-200 dark:border-zinc-800 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+            <div class="col-span-6 sm:col-span-6">Tanggal &amp; Catatan</div>
+            <div class="col-span-3 sm:col-span-2 text-right text-emerald-600 dark:text-emerald-400">Masuk</div>
+            <div class="col-span-3 sm:col-span-2 text-right text-rose-600 dark:text-rose-400">Keluar</div>
+            <div class="hidden sm:block sm:col-span-2 text-right">Saldo</div>
+          </div>
+
+          <div id="recordListContainer" class="divide-y divide-slate-100 dark:divide-zinc-800"></div>
+        </main>
+
+        <!-- ==================== VIEW 2: KALENDER BULANAN ==================== -->
+        <section id="viewCalendar" class="hidden bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 dark:bg-zinc-800/70 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+            <button onclick="shiftCalendarMonth(-1)" class="p-1.5 rounded-lg bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <span id="calendarMonthLabel" class="text-xs sm:text-sm font-bold">01-Des-2026 — 31-Des-2026</span>
+            <button onclick="shiftCalendarMonth(1)" class="p-1.5 rounded-lg bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-7 bg-slate-100/70 dark:bg-zinc-800/40 border-b border-slate-200 dark:border-zinc-800 text-[11px] font-bold text-center py-2 text-slate-500">
+            <div class="text-rose-500">Min</div>
+            <div>Sen</div>
+            <div>Sel</div>
+            <div>Rab</div>
+            <div>Kam</div>
+            <div>Jum</div>
+            <div>Sab</div>
+          </div>
+
+          <div id="calendarGrid" class="grid grid-cols-7 border-l border-slate-100 dark:border-zinc-800"></div>
+
+          <div class="p-4 border-t border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900">
+            <div id="calendarSelectedDayTitle" class="text-xs font-bold text-slate-500 mb-2">Ketuk tanggal pada kalender untuk melihat rincian data</div>
+            <div id="calendarSelectedDayList" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: RINGKASAN PER GRUP & HARIAN ==================== -->
+        <section id="viewSummary" class="hidden space-y-4">
+          <div class="bg-white dark:bg-zinc-900 p-1.5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 inline-flex gap-1">
+            <button id="tabSumGroups" onclick="setSummarySubTab('groups')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white dark:bg-emerald-600">Ringkasan per Grup</button>
+            <button id="tabSumDaily" onclick="setSummarySubTab('daily')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-zinc-400">Ikhtisar Harian</button>
+          </div>
+
+          <div id="summaryGroupsContent" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+          <div id="summaryDailyContent" class="hidden bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 overflow-hidden">
+            <div class="grid grid-cols-4 px-4 py-3 bg-slate-50 dark:bg-zinc-800/70 border-b border-slate-200 dark:border-zinc-800 text-xs font-bold text-slate-500">
+              <div>Tanggal</div>
+              <div class="text-right text-emerald-600">Masuk</div>
+              <div class="text-right text-rose-600">Keluar</div>
+              <div class="text-right">Selisih</div>
+            </div>
+            <div id="summaryDailyRows" class="divide-y divide-slate-100 dark:divide-zinc-800"></div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- ==================== FLOATING ACTION & BOTTOM NAV MOBILE ==================== -->
+    <div class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-zinc-900/95 backdrop-blur border-t border-slate-200 dark:border-zinc-800 px-3 pt-2 pb-2.5 shadow-lg">
+      <div class="grid grid-cols-2 gap-2 mb-2">
+        <button onclick="openRecordModal('in')" class="py-2 rounded-xl bg-emerald-600 active:scale-[0.98] text-white font-bold text-xs shadow-sm">
+          + Masuk
+        </button>
+        <button onclick="openRecordModal('out')" class="py-2 rounded-xl bg-rose-600 active:scale-[0.98] text-white font-bold text-xs shadow-sm">
+          - Keluar
+        </button>
+      </div>
+      <div class="grid grid-cols-4 text-[10px] font-semibold text-slate-500 dark:text-zinc-400 text-center">
+        <button onclick="switchView('records')" class="mobile-nav-btn py-1 text-emerald-600 dark:text-emerald-400" data-mnav="records">Daftar</button>
+        <button onclick="switchView('calendar')" class="mobile-nav-btn py-1" data-mnav="calendar">Kalender</button>
+        <button onclick="switchView('summary')" class="mobile-nav-btn py-1" data-mnav="summary">Ringkasan</button>
+        <button onclick="openGroupModal()" class="py-1">Grup</button>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: INPUT / EDIT DATA ==================== -->
+    <div id="recordModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white dark:bg-zinc-900 w-full max-w-md rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 shadow-2xl border border-slate-200 dark:border-zinc-800 animate-modal max-h-[94vh] overflow-y-auto">
+        <form id="recordForm" onsubmit="submitRecord(event)" class="space-y-3.5">
+          <input type="hidden" id="recId" />
+          <input type="hidden" id="recDirection" value="in" />
+          <input type="hidden" id="recExistingLampiranUrl" />
+
+          <!-- Baris 1: Toggle Pill Masuk / Keluar + Tombol Tutup -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button type="button" id="pillDirIn" onclick="setRecordDirection('in')" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow-xs">
+                Masuk
+              </button>
+              <button type="button" id="pillDirOut" onclick="setRecordDirection('out')" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300">
+                Keluar
+              </button>
+            </div>
+
+            <button type="button" onclick="closeModal('recordModal')" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <!-- Baris 2: Pemilih Tanggal & Waktu -->
+          <div class="grid grid-cols-12 gap-2">
+            <div class="col-span-7 flex items-center justify-between px-2.5 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950">
+              <button type="button" onclick="shiftModalDate(-1)" class="p-1 text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              </button>
+              <span id="modalDateDisplay" onclick="triggerNativePicker('recDate')" class="text-xs sm:text-sm font-semibold cursor-pointer select-none">06-Des-2026</span>
+              <button type="button" onclick="shiftModalDate(1)" class="p-1 text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button type="button" onclick="triggerNativePicker('recDate')" class="p-1 text-emerald-600 dark:text-emerald-400" title="Pilih Tanggal">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              </button>
+              <input id="recDate" type="date" onchange="syncModalDateDisplay()" required class="sr-only" />
+            </div>
+
+            <div onclick="triggerNativePicker('recTime')" class="col-span-5 flex items-center justify-between px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 cursor-pointer">
+              <span id="modalTimeDisplay" class="text-xs sm:text-sm font-semibold leading-tight">06:44<br class="sm:hidden"/> AM</span>
+              <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <input id="recTime" type="time" onchange="syncModalTimeDisplay()" required class="sr-only" />
+            </div>
+          </div>
+
+          <!-- Baris 3: Kotak Jumlah dengan Floating Label & Kalkulator -->
+          <div class="relative pt-1">
+            <label id="recAmountFloatingLabel" class="absolute -top-1.5 left-3 px-1.5 bg-white dark:bg-zinc-900 text-xs font-bold text-emerald-600 dark:text-emerald-400 z-10">
+              Masuk
+            </label>
+            <div id="recAmountBox" class="flex items-center rounded-xl border-2 border-emerald-500/80 bg-white dark:bg-zinc-950 px-3.5 py-2.5 transition">
+              <input id="recAmount" type="number" step="any" min="1" required placeholder="0" class="w-full bg-transparent text-xl font-extrabold focus:outline-none" />
+              <button type="button" onclick="toggleCalcPad()" class="p-1.5 rounded-lg text-emerald-600 dark:text-emerald-400 hover:bg-slate-100 dark:hover:bg-zinc-800 shrink-0" title="Kalkulator">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="4" y="2" width="16" height="20" rx="2" />
+                  <line x1="8" y1="6" x2="16" y2="6" />
+                  <line x1="8" y1="11" x2="10" y2="11" />
+                  <line x1="14" y1="11" x2="16" y2="11" />
+                  <line x1="8" y1="15" x2="10" y2="15" />
+                  <line x1="14" y1="15" x2="16" y2="15" />
+                  <line x1="8" y1="19" x2="16" y2="19" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Kalkulator Mini Inline -->
+            <div id="miniCalcPad" class="hidden mt-2 p-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 space-y-2">
+              <div class="flex items-center justify-between bg-white dark:bg-zinc-900 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700">
+                <span id="calcExprDisplay" class="text-sm font-mono font-bold truncate">0</span>
+                <button type="button" onclick="applyCalcToAmount()" class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 text-white">Pakai</button>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 text-sm font-bold">
+                <button type="button" onclick="calcPress('7')" class="py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50">7</button>
+                <button type="button" onclick="calcPress('8')" class="py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50">8</button>
+                <button type="button" onclick="calcPress('9')" class="py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50">9</button>
+                <button type="button" onclick="calcPress('/')" class="py-2 rounded-lg bg-slate-200 dark:bg-zinc-700">&divide;</button>
+                <button type="button" onclick="calcPress('4')" class="py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50">4</button>
+                <button type="button" onclick="calcPress('5')" class="py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50">5</button>
+                <button type="button" onclick="calcPress('6')" class="py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50">6</button>
+                <button type="button" onclick="calcPress('*')" class="py-2 rounded-lg bg-slate-200 dark:bg-zinc-700">&times;</button>
+                <button type="button" onclick="calcPress('1')" class="py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50">1</button>
+                <button type="button" onclick="calcPress('2')" class="py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50">2</button>
+                <button type="button" onclick="calcPress('3')" class="py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50">3</button>
+                <button type="button" onclick="calcPress('-')" class="py-2 rounded-lg bg-slate-200 dark:bg-zinc-700">-</button>
+                <button type="button" onclick="calcClear()" class="py-2 rounded-lg bg-rose-100 text-rose-600">C</button>
+                <button type="button" onclick="calcPress('0')" class="py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50">0</button>
+                <button type="button" onclick="calcEval()" class="py-2 rounded-lg bg-emerald-600 text-white">=</button>
+                <button type="button" onclick="calcPress('+')" class="py-2 rounded-lg bg-slate-200 dark:bg-zinc-700">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Baris 4: Kotak Catatan + Ikon Mikrofon -->
+          <div class="flex items-center rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3.5 py-2.5 focus-within:border-emerald-500">
+            <input id="recDesc" type="text" required placeholder="Catatan" class="w-full bg-transparent text-sm focus:outline-none" />
+            <button type="button" id="btnVoiceNote" onclick="startVoiceInput()" class="p-1 text-emerald-600 dark:text-emerald-400 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-lg shrink-0" title="Input Suara">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Baris 5: Dua Tombol Bawah (Tambahkan lampiran & Tambahkan Rincian) -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="document.getElementById('recFileInput').click()" class="flex items-center justify-between px-3 py-2.5 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:bg-slate-50 dark:hover:bg-zinc-900 text-left transition">
+              <span class="text-xs font-medium text-slate-600 dark:text-zinc-300 leading-tight">Tambahkan<br/>lampiran</span>
+              <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+            </button>
+            <input id="recFileInput" type="file" accept="image/*,.pdf" onchange="handleLampiranSelected(this)" class="hidden" />
+
+            <button type="button" onclick="toggleItemsDrawer()" class="flex items-center justify-between px-3 py-2.5 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:bg-slate-50 dark:hover:bg-zinc-900 text-left transition">
+              <span class="text-xs font-medium text-slate-600 dark:text-zinc-300 leading-tight">Tambahkan<br/>Rincian</span>
+              <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Pratinjau Lampiran Terpilih / Tautan Google Drive -->
+          <div id="lampiranPreviewBox" class="hidden flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <img id="lampiranThumb" class="hidden w-8 h-8 rounded object-cover border border-emerald-300" />
+              <span id="lampiranFileName" class="truncate font-medium text-emerald-800 dark:text-emerald-200">Lampiran terlampir</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <a id="lampiranDriveLink" href="#" target="_blank" class="hidden underline font-bold text-emerald-700 dark:text-emerald-300">Lihat</a>
+              <button type="button" onclick="clearSelectedLampiran()" class="text-rose-500 font-bold">Hapus</button>
+            </div>
+          </div>
+
+          <!-- Panel Rincian Item -->
+          <div id="itemsDrawer" class="hidden p-3 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700 dark:text-zinc-200">Daftar Rincian</span>
+              <button type="button" onclick="addItemRow()" class="text-xs font-bold text-emerald-600 dark:text-emerald-400">+ Baris</button>
+            </div>
+            <div id="itemRowsContainer" class="space-y-1.5"></div>
+          </div>
+
+          <!-- Tombol Simpan & Hapus -->
+          <div class="pt-1 flex items-center gap-2">
+            <button id="btnDeleteRec" type="button" onclick="deleteCurrentRecord()" class="hidden px-4 py-2.5 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 font-bold text-xs">
+              Hapus
+            </button>
+            <button type="submit" id="btnSubmitRec" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">
+              Simpan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: KELOLA GRUP ==================== -->
+    <div id="groupModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-zinc-900 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 dark:border-zinc-800 overflow-hidden animate-modal">
+        <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 dark:border-zinc-800">
+          <span class="font-extrabold text-sm">Pilih atau Tambah Grup</span>
+          <div class="flex items-center gap-2">
+            <button id="btnToggleEditGroup" onclick="toggleEditGroupMode()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-xs font-bold">Edit</button>
+            <button onclick="closeModal('groupModal')" class="text-slate-400 hover:text-slate-600">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3 border-b border-slate-100 dark:border-zinc-800">
+          <input id="groupSearchInput" type="text" oninput="renderGroupList()" placeholder="Cari nama grup..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div id="groupModalList" class="max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800"></div>
+
+        <div class="p-3 bg-slate-50 dark:bg-zinc-950 border-t border-slate-100 dark:border-zinc-800">
+          <div id="newGroupInputRow" class="hidden mb-2 flex gap-2">
+            <input id="newGroupNameInput" type="text" placeholder="Nama grup baru..." class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus:outline-none" />
+            <button onclick="saveNewGroup()" class="px-3.5 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl">Buat</button>
+          </div>
+          <button id="btnShowAddGroup" onclick="showNewGroupInput()" class="w-full py-2.5 bg-slate-900 dark:bg-emerald-600 text-white font-bold text-xs rounded-xl">
+            + Tambah Grup Baru
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: EKSPOR LAPORAN ==================== -->
+    <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+      <div class="bg-white dark:bg-zinc-900 w-full max-w-sm rounded-2xl p-4 shadow-2xl border border-slate-200 dark:border-zinc-800 animate-modal space-y-2">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
+          <h3 class="font-extrabold text-sm">Unduh Laporan</h3>
+          <button onclick="closeModal('exportModal')" class="text-slate-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <button onclick="exportToPDF()" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-left">
+          <span class="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-600 font-extrabold text-xs flex items-center justify-center">PDF</span>
+          <div>
+            <div class="text-sm font-bold">Dokumen PDF</div>
+            <div class="text-xs text-slate-500">Laporan Masuk, Keluar &amp; Saldo</div>
+          </div>
+        </button>
+        <button onclick="exportToExcel()" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-left">
+          <span class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 font-extrabold text-xs flex items-center justify-center">XLSX</span>
+          <div>
+            <div class="text-sm font-bold">Spreadsheet Excel</div>
+            <div class="text-xs text-slate-500">Data lengkap siap olah (.xlsx)</div>
+          </div>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Ganti dengan URL Web App dari deployment Google Apps Script baru Anda
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbxAC3ORoofBtnVcn4qsVomX_sf8eMxh95GDj8C4eJvj_lX6JEhJSoUb7QWjOgLBoxrM/exec';
+    const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
+    const CACHE_KEY = 'sysdata_cache_365d_v1';
+    const THEME_KEY = 'sysdata_theme_pref';
+
+    const state = {
+      currentGroup: 'Umum',
+      currentView: 'records',
+      summarySubTab: 'groups',
+      period: 'all',
+      anchorDate: new Date(),
+      calendarDate: new Date(),
+      selectedCalendarDay: null,
+      searchQuery: '',
+      editGroupMode: false,
+      cacheVersion: null,
+      cacheExpiresAt: null,
+      pendingFileData: null,
+      calcExpr: '',
+      isRefreshing: false,
+      data: {
+        groups: ['Umum', 'Utama', 'Operasional', 'Arsip'],
+        records: []
+      }
+    };
+
+    const HARI_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+    const BULAN_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    let syncBannerTimer = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadFromOneYearCache();
+      renderAll();
+      syncWithServerVersionCheck();
+
+      // Pantau perubahan dari perangkat lain atau edit manual di Spreadsheet
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          syncWithServerVersionCheck();
+        }
+      });
+      window.addEventListener('focus', () => {
+        syncWithServerVersionCheck();
+      });
+      setInterval(() => {
+        if (document.visibilityState === 'visible' && navigator.onLine && !state.isRefreshing) {
+          syncWithServerVersionCheck();
+        }
+      }, 30000);
+    });
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY) || 'light';
+      const isDark = saved === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const badge = document.getElementById('themeBadgeDesktop');
+      if (badge) badge.textContent = isDark ? 'Gelap' : 'Terang';
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      const badge = document.getElementById('themeBadgeDesktop');
+      if (badge) badge.textContent = isDark ? 'Gelap' : 'Terang';
+    }
+
+    // ==================== CACHE 1 TAHUN & REFRESH SEMUA PERANGKAT ====================
+    function loadFromOneYearCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.expiresAt || Date.now() > parsed.expiresAt) {
+          localStorage.removeItem(CACHE_KEY);
+          return false;
+        }
+        state.data = parsed.data;
+        state.cacheVersion = parsed.version;
+        state.cacheExpiresAt = parsed.expiresAt;
+        if (state.data.groups && state.data.groups.length > 0 && !state.data.groups.includes(state.currentGroup)) {
+          state.currentGroup = state.data.groups[0];
+        }
+        return true;
+      } catch (e) {
+        localStorage.removeItem(CACHE_KEY);
+        return false;
+      }
+    }
+
+    function saveToOneYearCache(newData, newVersion) {
+      localStorage.removeItem(CACHE_KEY);
+      const now = Date.now();
+      const expiresAt = now + ONE_YEAR_MS;
+      const version = newVersion || ('local_' + now);
+      localStorage.setItem(CACHE_KEY, JSON.stringify({
+        version,
+        createdAt: now,
+        expiresAt,
+        data: newData
+      }));
+      state.data = newData;
+      state.cacheVersion = version;
+      state.cacheExpiresAt = expiresAt;
+      if (state.data.groups && state.data.groups.length > 0 && !state.data.groups.includes(state.currentGroup)) {
+        state.currentGroup = state.data.groups[0];
+      }
+    }
+
+    function isGasUrlConfigured() {
+      return GAS_URL && GAS_URL.startsWith('https://script.google.com/');
+    }
+
+    async function syncWithServerVersionCheck() {
+      if (!isGasUrlConfigured()) {
+        showSyncBanner('Konfigurasi GAS_URL di index.html terlebih dahulu', false);
+        return;
+      }
+      try {
+        if (state.cacheVersion) {
+          const resVer = await fetch(`${GAS_URL}?action=version&t=${Date.now()}`);
+          const jsonVer = await resVer.json();
+          if (jsonVer.status === 'ok' && jsonVer.version === state.cacheVersion) {
+            return;
+          }
+        }
+
+        showSyncBanner('Memuat pembaruan data...');
+        const res = await fetch(`${GAS_URL}?action=getAll&t=${Date.now()}`);
+        const json = await res.json();
+        if (json.status === 'ok' && json.data) {
+          saveToOneYearCache(json.data, json.version);
+          renderAll();
+          showSyncBanner('Data berhasil disinkronkan', false, 2000);
+          return;
+        }
+      } catch (err) {
+        console.warn('Mode offline:', err);
+      }
+      hideSyncBanner();
+    }
+
+    async function forceRefreshAllDevices() {
+      if (!isGasUrlConfigured()) {
+        showSyncBanner('Konfigurasi GAS_URL di index.html terlebih dahulu', false, 3000);
+        return;
+      }
+      if (state.isRefreshing) return;
+      state.isRefreshing = true;
+
+      const btn = document.getElementById('btnGlobalRefresh');
+      const icon = document.getElementById('iconGlobalRefresh');
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add('animate-spin', 'text-emerald-600', 'dark:text-emerald-400');
+
+      showSyncBanner('Menyegarkan & menyinkronkan semua perangkat...', true);
+      try {
+        const res = await fetch(`${GAS_URL}?action=forceRefresh&t=${Date.now()}`);
+        const json = await res.json();
+        if (json.status === 'ok' && json.data) {
+          saveToOneYearCache(json.data, json.version);
+          renderAll();
+          showSyncBanner('Semua perangkat berhasil disinkronkan', false, 2200);
+        } else {
+          showSyncBanner('Gagal menyinkronkan data', false, 2500);
+        }
+      } catch (err) {
+        console.error('Gagal refresh global:', err);
+        showSyncBanner('Perangkat sedang offline, gagal memuat server', false, 2500);
+      } finally {
+        state.isRefreshing = false;
+        if (btn) btn.disabled = false;
+        if (icon) icon.classList.remove('animate-spin', 'text-emerald-600', 'dark:text-emerald-400');
+      }
+    }
+
+    // ==================== FORMATTER ====================
+    function formatNum(n) {
+      return new Intl.NumberFormat('id-ID').format(Math.round(Number(n) || 0));
+    }
+
+    function formatDateLongID(isoDate) {
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return `${HARI_ID[dt.getDay()]}, ${String(d).padStart(2, '0')} ${BULAN_ID[m - 1]} ${y}`;
+    }
+
+    function formatDateShortID(dt) {
+      return `${String(dt.getDate()).padStart(2, '0')}-${BULAN_ID[dt.getMonth()]}-${dt.getFullYear()}`;
+    }
+
+    function toIsoDate(dt) {
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatTime12(hhmm) {
+      if (!hhmm) return '12:00 PM';
+      const [hStr, mStr] = hhmm.split(':');
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${String(h).padStart(2, '0')}:${mStr || '00'} ${ampm}`;
+    }
+
+    // ==================== FILTER & SALDO BERJALAN ====================
+    function getPeriodBounds() {
+      const d = new Date(state.anchorDate);
+      if (state.period === 'daily') {
+        const s = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        return { start: toIsoDate(s), end: toIsoDate(s), label: formatDateLongID(toIsoDate(s)) };
+      }
+      if (state.period === 'weekly') {
+        const day = d.getDay();
+        const start = new Date(d.getFullYear(), d.getMonth(), d.getDate() - day);
+        const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+        return { start: toIsoDate(start), end: toIsoDate(end), label: `${formatDateShortID(start)} — ${formatDateShortID(end)}` };
+      }
+      if (state.period === 'monthly') {
+        const start = new Date(d.getFullYear(), d.getMonth(), 1);
+        const end = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+        return { start: toIsoDate(start), end: toIsoDate(end), label: `${BULAN_ID[d.getMonth()]} ${d.getFullYear()}` };
+      }
+      if (state.period === 'yearly') {
+        const start = new Date(d.getFullYear(), 0, 1);
+        const end = new Date(d.getFullYear(), 11, 31);
+        return { start: toIsoDate(start), end: toIsoDate(end), label: `Tahun ${d.getFullYear()}` };
+      }
+      return { start: null, end: null, label: 'Semua Periode' };
+    }
+
+    function getGroupRecordsWithRunningBalance(groupName) {
+      const list = (state.data.records || [])
+        .filter(r => r.grup === groupName)
+        .slice()
+        .sort((a, b) => `${a.tanggal} ${a.waktu || '00:00'}`.localeCompare(`${b.tanggal} ${b.waktu || '00:00'}`));
+
+      let running = 0;
+      return list.map(r => {
+        running += (Number(r.masuk) || 0) - (Number(r.keluar) || 0);
+        return { ...r, runningBalance: running };
+      });
+    }
+
+    function getFilteredRecords() {
+      const allGroupRec = getGroupRecordsWithRunningBalance(state.currentGroup);
+      const bounds = getPeriodBounds();
+      const q = state.searchQuery.trim().toLowerCase();
+
+      return allGroupRec.filter(r => {
+        if (bounds.start && r.tanggal < bounds.start) return false;
+        if (bounds.end && r.tanggal > bounds.end) return false;
+        if (q) {
+          const hay = `${r.catatan} ${r.masuk} ${r.keluar}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    // ==================== RENDERING UI ====================
+    function renderAll() {
+      document.getElementById('headerGroupTitle').textContent = state.currentGroup;
+      const sbName = document.getElementById('sidebarGroupName');
+      if (sbName) sbName.textContent = state.currentGroup;
+
+      const allGrp = getGroupRecordsWithRunningBalance(state.currentGroup);
+      const latestBal = allGrp.length > 0 ? allGrp[allGrp.length - 1].runningBalance : 0;
+      const sbBal = document.getElementById('sidebarGroupBal');
+      if (sbBal) sbBal.textContent = `Saldo: ${formatNum(latestBal)}`;
+
+      updateNavActiveStyles();
+      updatePeriodUI();
+
+      if (state.currentView === 'records') renderRecordList();
+      else if (state.currentView === 'calendar') renderCalendarView();
+      else if (state.currentView === 'summary') renderSummaryView();
+    }
+
+    function updateNavActiveStyles() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === state.currentView;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 transition'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800/70 transition';
+      });
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.dataset.mnav === state.currentView;
+        btn.className = active
+          ? 'mobile-nav-btn py-1 font-bold text-emerald-600 dark:text-emerald-400'
+          : 'mobile-nav-btn py-1';
+      });
+    }
+
+    function updatePeriodUI() {
+      document.querySelectorAll('.period-pill').forEach(btn => {
+        const active = btn.dataset.period === state.period;
+        btn.className = active
+          ? 'period-pill px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-white dark:bg-zinc-900 text-slate-900 dark:text-emerald-400 shadow-xs transition'
+          : 'period-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-zinc-400 hover:text-slate-900 transition';
+      });
+
+      const bounds = getPeriodBounds();
+      document.getElementById('periodRangeLabel').textContent = bounds.label;
+      const showArrows = state.period !== 'all';
+      document.getElementById('btnPrevPeriod').classList.toggle('invisible', !showArrows);
+      document.getElementById('btnNextPeriod').classList.toggle('invisible', !showArrows);
+    }
+
+    function updateKpiCards(totalIn, totalOut) {
+      const bal = totalIn - totalOut;
+      document.getElementById('kpiTotalIn').textContent = formatNum(totalIn);
+      document.getElementById('kpiTotalOut').textContent = formatNum(totalOut);
+      const balEl = document.getElementById('kpiBalance');
+      balEl.textContent = formatNum(bal);
+      balEl.className = `text-sm sm:text-xl font-extrabold mt-1 truncate ${bal >= 0 ? 'text-slate-900 dark:text-white' : 'text-rose-600 dark:text-rose-400'}`;
+    }
+
+    function renderRecordList() {
+      const filtered = getFilteredRecords();
+      const container = document.getElementById('recordListContainer');
+
+      let totalIn = 0, totalOut = 0;
+      filtered.forEach(r => {
+        totalIn += Number(r.masuk) || 0;
+        totalOut += Number(r.keluar) || 0;
+      });
+      updateKpiCards(totalIn, totalOut);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="py-16 px-6 text-center text-slate-400 dark:text-zinc-500">
+            <div class="text-sm font-bold text-slate-600 dark:text-zinc-300">Belum ada catatan data</div>
+            <div class="text-xs mt-1">Gunakan tombol <b>+ Masuk</b> atau <b>- Keluar</b> untuk mulai mencatat, atau isi langsung di Spreadsheet.</div>
+          </div>`;
+        return;
+      }
+
+      const displayList = filtered.slice().reverse();
+      const groups = {};
+      displayList.forEach(rec => {
+        if (!groups[rec.tanggal]) groups[rec.tanggal] = [];
+        groups[rec.tanggal].push(rec);
+      });
+
+      let html = '';
+      Object.keys(groups).forEach(dateKey => {
+        html += `
+          <div class="bg-slate-50/90 dark:bg-zinc-800/40 px-4 py-1.5 text-xs font-bold text-slate-600 dark:text-zinc-300">
+            ${formatDateLongID(dateKey)}
+          </div>`;
+
+        groups[dateKey].forEach(rec => {
+          const isIn = (Number(rec.masuk) || 0) > 0;
+          const lampiranIcon = rec.lampiranUrl
+            ? `<a href="${escapeAttr(rec.lampiranUrl)}" target="_blank" onclick="event.stopPropagation()" class="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold" title="Lihat Lampiran">📎 Lampiran</a>`
+            : '';
+
+          html += `
+            <div onclick="openEditRecordModal('${rec.id}')" class="grid grid-cols-12 items-center px-4 py-3 hover:bg-slate-50 dark:hover:bg-zinc-800/50 cursor-pointer transition">
+              <div class="col-span-6 sm:col-span-6 pr-2 min-w-0">
+                <div class="text-sm font-semibold text-slate-900 dark:text-zinc-100 truncate">${escapeHtml(rec.catatan)}</div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                  <span class="text-[11px] text-slate-400">${escapeHtml(rec.waktu)}</span>
+                  ${lampiranIcon}
+                </div>
+              </div>
+              <div class="col-span-3 sm:col-span-2 text-right font-bold text-xs sm:text-sm text-emerald-600 dark:text-emerald-400">
+                ${isIn ? formatNum(rec.masuk) : ''}
+              </div>
+              <div class="col-span-3 sm:col-span-2 text-right">
+                <div class="font-bold text-xs sm:text-sm text-rose-600 dark:text-rose-400">
+                  ${!isIn ? formatNum(rec.keluar) : '&nbsp;'}
+                </div>
+                <div class="sm:hidden text-[10px] text-slate-400 mt-0.5">Saldo ${formatNum(rec.runningBalance)}</div>
+              </div>
+              <div class="hidden sm:block sm:col-span-2 text-right text-xs font-semibold ${rec.runningBalance >= 0 ? 'text-slate-600 dark:text-zinc-300' : 'text-rose-500'}">
+                ${formatNum(rec.runningBalance)}
+              </div>
+            </div>`;
+        });
+      });
+
+      container.innerHTML = html;
+    }
+
+    // ==================== KALENDER ====================
+    function renderCalendarView() {
+      const y = state.calendarDate.getFullYear();
+      const m = state.calendarDate.getMonth();
+      const firstDay = new Date(y, m, 1);
+      const lastDay = new Date(y, m + 1, 0);
+
+      document.getElementById('calendarMonthLabel').textContent =
+        `${formatDateShortID(firstDay)} — ${formatDateShortID(lastDay)}`;
+
+      const grpRec = getGroupRecordsWithRunningBalance(state.currentGroup);
+      const startIso = toIsoDate(firstDay);
+      const endIso = toIsoDate(lastDay);
+      const monthRec = grpRec.filter(r => r.tanggal >= startIso && r.tanggal <= endIso);
+
+      const dailyMap = {};
+      let monthIn = 0, monthOut = 0;
+      monthRec.forEach(r => {
+        if (!dailyMap[r.tanggal]) dailyMap[r.tanggal] = { in: 0, out: 0 };
+        dailyMap[r.tanggal].in += Number(r.masuk) || 0;
+        dailyMap[r.tanggal].out += Number(r.keluar) || 0;
+        monthIn += Number(r.masuk) || 0;
+        monthOut += Number(r.keluar) || 0;
+      });
+
+      updateKpiCards(monthIn, monthOut);
+
+      const grid = document.getElementById('calendarGrid');
+      let html = '';
+      for (let i = 0; i < firstDay.getDay(); i++) {
+        html += `<div class="h-16 sm:h-20 border-r border-b border-slate-100 dark:border-zinc-800 bg-slate-50/40 dark:bg-zinc-950/40"></div>`;
+      }
+
+      for (let day = 1; day <= lastDay.getDate(); day++) {
+        const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const info = dailyMap[iso];
+        const isSelected = state.selectedCalendarDay === iso;
+
+        html += `
+          <div onclick="selectCalendarDay('${iso}')" class="h-16 sm:h-20 p-1.5 border-r border-b border-slate-100 dark:border-zinc-800 flex flex-col items-center justify-between cursor-pointer transition ${isSelected ? 'bg-emerald-50/70 dark:bg-emerald-950/40 ring-2 ring-inset ring-emerald-500' : 'hover:bg-slate-50 dark:hover:bg-zinc-800/40'}">
+            <span class="text-xs font-bold ${isSelected ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-700 dark:text-zinc-300'}">${day}</span>
+            <div class="w-full text-center leading-tight overflow-hidden">
+              ${info && info.in > 0 ? `<div class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 truncate">+${formatNum(info.in)}</div>` : ''}
+              ${info && info.out > 0 ? `<div class="text-[10px] font-bold text-rose-600 dark:text-rose-400 truncate">-${formatNum(info.out)}</div>` : ''}
+            </div>
+          </div>`;
+      }
+      grid.innerHTML = html;
+      if (state.selectedCalendarDay) selectCalendarDay(state.selectedCalendarDay);
+    }
+
+    function selectCalendarDay(iso) {
+      state.selectedCalendarDay = iso;
+      const recs = getGroupRecordsWithRunningBalance(state.currentGroup).filter(r => r.tanggal === iso);
+      document.getElementById('calendarSelectedDayTitle').textContent = `Rincian Tanggal ${formatDateLongID(iso)}`;
+      const listEl = document.getElementById('calendarSelectedDayList');
+      if (recs.length === 0) {
+        listEl.innerHTML = `<div class="text-xs text-slate-400">Tidak ada data pada tanggal ini.</div>`;
+        return;
+      }
+      listEl.innerHTML = recs.map(r => {
+        const isIn = (Number(r.masuk) || 0) > 0;
+        return `
+          <div onclick="openEditRecordModal('${r.id}')" class="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 cursor-pointer">
+            <div>
+              <div class="text-xs font-bold">${escapeHtml(r.catatan)}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(r.waktu)}</div>
+            </div>
+            <div class="text-xs font-extrabold ${isIn ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+              ${isIn ? '+' + formatNum(r.masuk) : '-' + formatNum(r.keluar)}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function shiftCalendarMonth(delta) {
+      state.calendarDate = new Date(state.calendarDate.getFullYear(), state.calendarDate.getMonth() + delta, 1);
+      state.selectedCalendarDay = null;
+      renderCalendarView();
+    }
+
+    // ==================== RINGKASAN PER GRUP & HARIAN ====================
+    function renderSummaryView() {
+      const grpContainer = document.getElementById('summaryGroupsContent');
+      let grandIn = 0, grandOut = 0;
+
+      grpContainer.innerHTML = state.data.groups.map(grp => {
+        const recs = (state.data.records || []).filter(r => r.grup === grp);
+        let gIn = 0, gOut = 0;
+        recs.forEach(r => { gIn += Number(r.masuk) || 0; gOut += Number(r.keluar) || 0; });
+        grandIn += gIn;
+        grandOut += gOut;
+        const gBal = gIn - gOut;
+
+        return `
+          <div onclick="selectGroup('${escapeAttr(grp)}'); switchView('records')" class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-slate-200/80 dark:border-zinc-800 shadow-sm hover:border-emerald-500 cursor-pointer transition">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-extrabold text-sm">${escapeHtml(grp)}</span>
+              <span class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">${recs.length} data &rsaquo;</span>
+            </div>
+            <div class="grid grid-cols-3 text-center pt-2.5 border-t border-slate-100 dark:border-zinc-800">
+              <div>
+                <div class="text-[10px] text-slate-400">Total Masuk</div>
+                <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400">${formatNum(gIn)}</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400">Total Keluar</div>
+                <div class="text-xs font-bold text-rose-600 dark:text-rose-400">${formatNum(gOut)}</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400">Saldo</div>
+                <div class="text-xs font-bold ${gBal >= 0 ? 'text-slate-900 dark:text-white' : 'text-rose-600'}">${formatNum(gBal)}</div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      updateKpiCards(grandIn, grandOut);
+
+      const filtered = getFilteredRecords();
+      const byDate = {};
+      filtered.forEach(r => {
+        if (!byDate[r.tanggal]) byDate[r.tanggal] = { in: 0, out: 0 };
+        byDate[r.tanggal].in += Number(r.masuk) || 0;
+        byDate[r.tanggal].out += Number(r.keluar) || 0;
+      });
+
+      const dailyRowsEl = document.getElementById('summaryDailyRows');
+      const dates = Object.keys(byDate).sort();
+      if (dates.length === 0) {
+        dailyRowsEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">Belum ada data pada periode ini.</div>`;
+      } else {
+        dailyRowsEl.innerHTML = dates.map(d => {
+          const r = byDate[d];
+          const diff = r.in - r.out;
+          const [yy, mm, dd] = d.split('-');
+          return `
+            <div class="grid grid-cols-4 px-4 py-3 text-xs items-center">
+              <div class="font-semibold">${dd}-${BULAN_ID[Number(mm) - 1]}-${yy}</div>
+              <div class="text-right font-bold text-emerald-600">${formatNum(r.in)}</div>
+              <div class="text-right font-bold text-rose-600">${formatNum(r.out)}</div>
+              <div class="text-right font-extrabold ${diff >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatNum(diff)}</div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function setSummarySubTab(tab) {
+      state.summarySubTab = tab;
+      const isGrp = tab === 'groups';
+      document.getElementById('summaryGroupsContent').classList.toggle('hidden', !isGrp);
+      document.getElementById('summaryDailyContent').classList.toggle('hidden', isGrp);
+
+      document.getElementById('tabSumGroups').className = isGrp
+        ? 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white dark:bg-emerald-600'
+        : 'px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-zinc-400';
+      document.getElementById('tabSumDaily').className = !isGrp
+        ? 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white dark:bg-emerald-600'
+        : 'px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-zinc-400';
+    }
+
+    // ==================== NAVIGASI & PENCARIAN ====================
+    function switchView(view) {
+      state.currentView = view;
+      document.getElementById('viewRecords').classList.toggle('hidden', view !== 'records');
+      document.getElementById('viewCalendar').classList.toggle('hidden', view !== 'calendar');
+      document.getElementById('viewSummary').classList.toggle('hidden', view !== 'summary');
+      document.getElementById('periodControlBar').classList.toggle('hidden', view === 'calendar');
+      renderAll();
+    }
+
+    function setPeriod(p) {
+      state.period = p;
+      state.anchorDate = new Date();
+      renderAll();
+    }
+
+    function shiftPeriod(dir) {
+      const d = state.anchorDate;
+      if (state.period === 'daily') state.anchorDate = new Date(d.getFullYear(), d.getMonth(), d.getDate() + dir);
+      else if (state.period === 'weekly') state.anchorDate = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (dir * 7));
+      else if (state.period === 'monthly') state.anchorDate = new Date(d.getFullYear(), d.getMonth() + dir, 1);
+      else if (state.period === 'yearly') state.anchorDate = new Date(d.getFullYear() + dir, 0, 1);
+      renderAll();
+    }
+
+    function toggleMobileSearch() {
+      const box = document.getElementById('mobileSearchBox');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) document.getElementById('searchInputMobile').focus();
+    }
+
+    function handleSearchInput(val) {
+      state.searchQuery = val;
+      const btnClear = document.getElementById('btnClearSearchDesktop');
+      if (btnClear) btnClear.classList.toggle('hidden', !val);
+      renderAll();
+    }
+
+    function clearSearch() {
+      state.searchQuery = '';
+      const d = document.getElementById('searchInputDesktop');
+      const m = document.getElementById('searchInputMobile');
+      if (d) d.value = '';
+      if (m) m.value = '';
+      const btnClear = document.getElementById('btnClearSearchDesktop');
+      if (btnClear) btnClear.classList.add('hidden');
+      renderAll();
+    }
+
+    // ==================== KONTROL FORM DATA ====================
+    function setRecordDirection(dir) {
+      document.getElementById('recDirection').value = dir;
+      const isIn = dir === 'in';
+
+      const pillIn = document.getElementById('pillDirIn');
+      const pillOut = document.getElementById('pillDirOut');
+      const floatLbl = document.getElementById('recAmountFloatingLabel');
+      const amountBox = document.getElementById('recAmountBox');
+      const submitBtn = document.getElementById('btnSubmitRec');
+
+      if (isIn) {
+        pillIn.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow-xs';
+        pillOut.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300';
+        floatLbl.textContent = 'Masuk';
+        floatLbl.className = 'absolute -top-1.5 left-3 px-1.5 bg-white dark:bg-zinc-900 text-xs font-bold text-emerald-600 dark:text-emerald-400 z-10';
+        amountBox.className = 'flex items-center rounded-xl border-2 border-emerald-500/80 bg-white dark:bg-zinc-950 px-3.5 py-2.5 transition';
+        submitBtn.className = 'flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition';
+      } else {
+        pillOut.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition bg-rose-600 text-white shadow-xs';
+        pillIn.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300';
+        floatLbl.textContent = 'Keluar';
+        floatLbl.className = 'absolute -top-1.5 left-3 px-1.5 bg-white dark:bg-zinc-900 text-xs font-bold text-rose-600 dark:text-rose-400 z-10';
+        amountBox.className = 'flex items-center rounded-xl border-2 border-rose-500/80 bg-white dark:bg-zinc-950 px-3.5 py-2.5 transition';
+        submitBtn.className = 'flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow transition';
+      }
+    }
+
+    function triggerNativePicker(inputId) {
+      const el = document.getElementById(inputId);
+      if (el && el.showPicker) {
+        el.showPicker();
+      } else if (el) {
+        el.focus();
+        el.click();
+      }
+    }
+
+    function shiftModalDate(deltaDays) {
+      const inp = document.getElementById('recDate');
+      const [y, m, d] = (inp.value || toIsoDate(new Date())).split('-').map(Number);
+      const dt = new Date(y, m - 1, d + deltaDays);
+      inp.value = toIsoDate(dt);
+      syncModalDateDisplay();
+    }
+
+    function syncModalDateDisplay() {
+      const val = document.getElementById('recDate').value;
+      if (!val) return;
+      const [y, m, d] = val.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      document.getElementById('modalDateDisplay').textContent = formatDateShortID(dt);
+    }
+
+    function syncModalTimeDisplay() {
+      const val = document.getElementById('recTime').value;
+      document.getElementById('modalTimeDisplay').innerHTML = formatTime12(val);
+    }
+
+    // Kalkulator Mini
+    function toggleCalcPad() {
+      const pad = document.getElementById('miniCalcPad');
+      pad.classList.toggle('hidden');
+      if (!pad.classList.contains('hidden')) {
+        state.calcExpr = document.getElementById('recAmount').value || '';
+        document.getElementById('calcExprDisplay').textContent = state.calcExpr || '0';
+      }
+    }
+    function calcPress(ch) {
+      state.calcExpr += ch;
+      document.getElementById('calcExprDisplay').textContent = state.calcExpr;
+    }
+    function calcClear() {
+      state.calcExpr = '';
+      document.getElementById('calcExprDisplay').textContent = '0';
+    }
+    function calcEval() {
+      try {
+        const sanitized = state.calcExpr.replace(/[^0-9+\-*/.]/g, '');
+        if (!sanitized) return;
+        const result = Function('"use strict";return (' + sanitized + ')')();
+        if (isFinite(result)) {
+          state.calcExpr = String(Math.round(result * 100) / 100);
+          document.getElementById('calcExprDisplay').textContent = state.calcExpr;
+          document.getElementById('recAmount').value = state.calcExpr;
+        }
+      } catch (e) {}
+    }
+    function applyCalcToAmount() {
+      calcEval();
+      document.getElementById('miniCalcPad').classList.add('hidden');
+    }
+
+    // Input Suara (Web Speech API)
+    function startVoiceInput() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        document.getElementById('recDesc').focus();
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = 'id-ID';
+      const btn = document.getElementById('btnVoiceNote');
+      btn.classList.add('text-rose-500', 'animate-pulse');
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        const descInput = document.getElementById('recDesc');
+        descInput.value = descInput.value ? `${descInput.value} ${transcript}` : transcript;
+      };
+      rec.onend = () => btn.classList.remove('text-rose-500', 'animate-pulse');
+      rec.start();
+    }
+
+    // Lampiran (Foto / PDF ke Google Drive)
+    function handleLampiranSelected(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = reader.result.split(',')[1];
+        state.pendingFileData = {
+          base64,
+          mimeType: file.type || 'image/jpeg',
+          fileName: file.name
+        };
+        document.getElementById('lampiranPreviewBox').classList.remove('hidden');
+        document.getElementById('lampiranFileName').textContent = file.name;
+        document.getElementById('lampiranDriveLink').classList.add('hidden');
+        const thumb = document.getElementById('lampiranThumb');
+        if (file.type.startsWith('image/')) {
+          thumb.src = reader.result;
+          thumb.classList.remove('hidden');
+        } else {
+          thumb.classList.add('hidden');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearSelectedLampiran() {
+      state.pendingFileData = null;
+      document.getElementById('recFileInput').value = '';
+      document.getElementById('recExistingLampiranUrl').value = '';
+      document.getElementById('lampiranPreviewBox').classList.add('hidden');
+    }
+
+    // Rincian Item
+    function toggleItemsDrawer() {
+      const drawer = document.getElementById('itemsDrawer');
+      drawer.classList.toggle('hidden');
+      if (!drawer.classList.contains('hidden') && document.getElementById('itemRowsContainer').children.length === 0) {
+        addItemRow();
+      }
+    }
+
+    function addItemRow() {
+      const container = document.getElementById('itemRowsContainer');
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-12 gap-1.5 items-center';
+      row.innerHTML = `
+        <input type="text" placeholder="Nama item" oninput="recalcItemsTotal()" class="item-name col-span-6 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus:outline-none" />
+        <input type="number" placeholder="Jumlah" min="0" oninput="recalcItemsTotal()" class="item-price col-span-5 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus:outline-none" />
+        <button type="button" onclick="this.parentElement.remove(); recalcItemsTotal()" class="col-span-1 text-center text-rose-500 font-bold text-xs">&times;</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function recalcItemsTotal() {
+      let sum = 0;
+      const names = [];
+      document.querySelectorAll('#itemRowsContainer > div').forEach(r => {
+        const n = r.querySelector('.item-name').value.trim();
+        const p = Number(r.querySelector('.item-price').value) || 0;
+        if (p > 0) sum += p;
+        if (n) names.push(n);
+      });
+      if (sum > 0) {
+        document.getElementById('recAmount').value = sum;
+      }
+      if (names.length > 0 && !document.getElementById('recDesc').value.trim()) {
+        document.getElementById('recDesc').value = names.join(', ');
+      }
+    }
+
+    // ==================== CRUD DATA ====================
+    function openRecordModal(direction) {
+      document.getElementById('recordForm').reset();
+      document.getElementById('recId').value = '';
+      document.getElementById('recExistingLampiranUrl').value = '';
+      state.pendingFileData = null;
+
+      document.getElementById('miniCalcPad').classList.add('hidden');
+      document.getElementById('lampiranPreviewBox').classList.add('hidden');
+      document.getElementById('itemsDrawer').classList.add('hidden');
+      document.getElementById('itemRowsContainer').innerHTML = '';
+
+      setRecordDirection(direction);
+
+      const now = new Date();
+      document.getElementById('recDate').value = toIsoDate(now);
+      document.getElementById('recTime').value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      syncModalDateDisplay();
+      syncModalTimeDisplay();
+
+      document.getElementById('btnDeleteRec').classList.add('hidden');
+      openModal('recordModal');
+      setTimeout(() => document.getElementById('recAmount').focus(), 80);
+    }
+
+    function openEditRecordModal(id) {
+      const rec = (state.data.records || []).find(r => r.id === id);
+      if (!rec) return;
+
+      const isIn = (Number(rec.masuk) || 0) > 0;
+      document.getElementById('recId').value = rec.id;
+      state.pendingFileData = null;
+      document.getElementById('miniCalcPad').classList.add('hidden');
+      document.getElementById('itemsDrawer').classList.add('hidden');
+      document.getElementById('itemRowsContainer').innerHTML = '';
+
+      setRecordDirection(isIn ? 'in' : 'out');
+      document.getElementById('recAmount').value = isIn ? rec.masuk : rec.keluar;
+      document.getElementById('recDesc').value = rec.catatan;
+      document.getElementById('recDate').value = rec.tanggal;
+      document.getElementById('recTime').value = rec.waktu || '12:00';
+      syncModalDateDisplay();
+      syncModalTimeDisplay();
+
+      const existingUrl = rec.lampiranUrl || '';
+      document.getElementById('recExistingLampiranUrl').value = existingUrl;
+      if (existingUrl) {
+        document.getElementById('lampiranPreviewBox').classList.remove('hidden');
+        document.getElementById('lampiranThumb').classList.add('hidden');
+        document.getElementById('lampiranFileName').textContent = 'Lampiran tersimpan di Drive';
+        const link = document.getElementById('lampiranDriveLink');
+        link.href = existingUrl;
+        link.classList.remove('hidden');
+      } else {
+        document.getElementById('lampiranPreviewBox').classList.add('hidden');
+      }
+
+      document.getElementById('btnDeleteRec').classList.remove('hidden');
+      openModal('recordModal');
+    }
+
+    async function submitRecord(e) {
+      e.preventDefault();
+      const existingId = document.getElementById('recId').value;
+      const id = existingId || ('ID-' + Date.now());
+      const existingRec = existingId ? (state.data.records || []).find(r => r.id === existingId) : null;
+
+      const dir = document.getElementById('recDirection').value;
+      const amount = Number(document.getElementById('recAmount').value) || 0;
+      const desc = document.getElementById('recDesc').value.trim();
+      const group = existingRec ? existingRec.grup : state.currentGroup;
+      const date = document.getElementById('recDate').value;
+      const time = document.getElementById('recTime').value;
+      const existingLampiranUrl = document.getElementById('recExistingLampiranUrl').value;
+
+      let finalDesc = desc;
+      const itemParts = [];
+      document.querySelectorAll('#itemRowsContainer > div').forEach(r => {
+        const n = r.querySelector('.item-name').value.trim();
+        const p = Number(r.querySelector('.item-price').value) || 0;
+        if (n && p > 0) itemParts.push(`${n} (${formatNum(p)})`);
+      });
+      if (itemParts.length > 0 && !finalDesc.includes('[')) {
+        finalDesc = `${finalDesc} [${itemParts.join(', ')}]`;
+      }
+
+      const recObj = {
+        id,
+        tanggal: date,
+        waktu: time,
+        grup: group,
+        catatan: finalDesc,
+        masuk: dir === 'in' ? amount : 0,
+        keluar: dir === 'out' ? amount : 0,
+        lampiranUrl: existingLampiranUrl,
+        fileData: state.pendingFileData
+      };
+
+      const updated = JSON.parse(JSON.stringify(state.data));
+      if (!updated.groups.includes(group)) updated.groups.push(group);
+
+      const idx = updated.records.findIndex(r => r.id === id);
+      const localCopy = { ...recObj };
+      delete localCopy.fileData;
+      if (idx !== -1) updated.records[idx] = localCopy;
+      else updated.records.push(localCopy);
+
+      saveToOneYearCache(updated, 'pending_' + Date.now());
+      closeModal('recordModal');
+      renderAll();
+
+      if (!isGasUrlConfigured()) return;
+
+      showSyncBanner(state.pendingFileData ? 'Mengunggah lampiran & menyimpan data...' : 'Menyimpan data...', true);
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveRecord', record: recObj })
+        });
+        const json = await res.json();
+        if (json.status === 'ok' && json.data) {
+          saveToOneYearCache(json.data, json.version);
+          renderAll();
+        }
+      } catch (err) {
+        console.error('Gagal sync:', err);
+      } finally {
+        state.pendingFileData = null;
+        hideSyncBanner();
+      }
+    }
+
+    async function deleteCurrentRecord() {
+      const id = document.getElementById('recId').value;
+      if (!id || !confirm('Hapus data ini?')) return;
+
+      const updated = JSON.parse(JSON.stringify(state.data));
+      updated.records = updated.records.filter(r => r.id !== id);
+      saveToOneYearCache(updated, 'pending_' + Date.now());
+      closeModal('recordModal');
+      renderAll();
+
+      if (!isGasUrlConfigured()) return;
+
+      showSyncBanner('Menghapus data...', true);
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'deleteRecord', id })
+        });
+        const json = await res.json();
+        if (json.status === 'ok' && json.data) {
+          saveToOneYearCache(json.data, json.version);
+          renderAll();
+        }
+      } finally {
+        hideSyncBanner();
+      }
+    }
+
+    // ==================== KELOLA GRUP ====================
+    function openGroupModal() {
+      state.editGroupMode = false;
+      document.getElementById('btnToggleEditGroup').textContent = 'Edit';
+      document.getElementById('groupSearchInput').value = '';
+      document.getElementById('newGroupInputRow').classList.add('hidden');
+      document.getElementById('btnShowAddGroup').classList.remove('hidden');
+      renderGroupList();
+      openModal('groupModal');
+    }
+
+    function toggleEditGroupMode() {
+      state.editGroupMode = !state.editGroupMode;
+      document.getElementById('btnToggleEditGroup').textContent = state.editGroupMode ? 'Selesai' : 'Edit';
+      renderGroupList();
+    }
+
+    function renderGroupList() {
+      const q = document.getElementById('groupSearchInput').value.trim().toLowerCase();
+      const listEl = document.getElementById('groupModalList');
+      const filtered = (state.data.groups || []).filter(g => g.toLowerCase().includes(q));
+
+      listEl.innerHTML = filtered.map(grp => {
+        const isCurrent = grp === state.currentGroup;
+        const recs = (state.data.records || []).filter(r => r.grup === grp);
+        const bal = recs.reduce((sum, r) => sum + (Number(r.masuk) || 0) - (Number(r.keluar) || 0), 0);
+
+        if (state.editGroupMode) {
+          return `
+            <div class="flex items-center justify-between px-4 py-3">
+              <span class="text-xs font-bold">${escapeHtml(grp)}</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="promptRenameGroup('${escapeAttr(grp)}')" class="text-[11px] px-2 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold">Ubah</button>
+                ${state.data.groups.length > 1 ? `<button onclick="deleteGroup('${escapeAttr(grp)}')" class="text-[11px] px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold">Hapus</button>` : ''}
+              </div>
+            </div>`;
+        }
+
+        return `
+          <button onclick="selectGroup('${escapeAttr(grp)}')" class="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-zinc-800 transition ${isCurrent ? 'bg-emerald-50/70 dark:bg-emerald-950/30 font-bold text-emerald-700 dark:text-emerald-400' : ''}">
+            <span class="text-xs sm:text-sm">${escapeHtml(grp)}</span>
+            <span class="text-xs font-bold ${bal >= 0 ? 'text-slate-500' : 'text-rose-500'}">${formatNum(bal)}</span>
+          </button>`;
+      }).join('');
+    }
+
+    function selectGroup(grp) {
+      state.currentGroup = grp;
+      closeModal('groupModal');
+      renderAll();
+    }
+
+    function showNewGroupInput() {
+      document.getElementById('newGroupInputRow').classList.remove('hidden');
+      document.getElementById('btnShowAddGroup').classList.add('hidden');
+      document.getElementById('newGroupNameInput').value = '';
+      document.getElementById('newGroupNameInput').focus();
+    }
+
+    async function saveNewGroup() {
+      const name = document.getElementById('newGroupNameInput').value.trim();
+      if (!name) return;
+
+      const updated = JSON.parse(JSON.stringify(state.data));
+      if (!updated.groups.includes(name)) updated.groups.push(name);
+      state.currentGroup = name;
+      saveToOneYearCache(updated, 'pending_' + Date.now());
+      closeModal('groupModal');
+      renderAll();
+
+      if (!isGasUrlConfigured()) return;
+
+      showSyncBanner(`Menambahkan grup "${name}"...`, true);
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveGroup', name })
+        });
+        const json = await res.json();
+        if (json.status === 'ok' && json.data) {
+          saveToOneYearCache(json.data, json.version);
+          renderAll();
+        }
+      } finally {
+        hideSyncBanner();
+      }
+    }
+
+    async function promptRenameGroup(oldName) {
+      const newName = prompt('Ubah nama grup:', oldName);
+      if (!newName || newName.trim() === '' || newName.trim() === oldName) return;
+      const clean = newName.trim();
+
+      const updated = JSON.parse(JSON.stringify(state.data));
+      updated.groups = updated.groups.map(g => g === oldName ? clean : g);
+      updated.records.forEach(r => { if (r.grup === oldName) r.grup = clean; });
+      if (state.currentGroup === oldName) state.currentGroup = clean;
+
+      saveToOneYearCache(updated, 'pending_' + Date.now());
+      renderGroupList();
+      renderAll();
+
+      if (!isGasUrlConfigured()) return;
+
+      showSyncBanner('Memperbarui nama grup...', true);
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveGroup', oldName, name: clean })
+        });
+        const json = await res.json();
+        if (json.status === 'ok' && json.data) {
+          saveToOneYearCache(json.data, json.version);
+          renderAll();
+        }
+      } finally {
+        hideSyncBanner();
+      }
+    }
+
+    async function deleteGroup(name) {
+      if (!confirm(`Hapus grup "${name}"?`)) return;
+      const updated = JSON.parse(JSON.stringify(state.data));
+      updated.groups = updated.groups.filter(g => g !== name);
+      if (state.currentGroup === name) state.currentGroup = updated.groups[0] || 'Umum';
+
+      saveToOneYearCache(updated, 'pending_' + Date.now());
+      renderGroupList();
+      renderAll();
+
+      if (!isGasUrlConfigured()) return;
+
+      showSyncBanner('Menghapus grup...', true);
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'deleteGroup', name })
+        });
+        const json = await res.json();
+        if (json.status === 'ok' && json.data) {
+          saveToOneYearCache(json.data, json.version);
+          renderAll();
+        }
+      } finally {
+        hideSyncBanner();
+      }
+    }
+
+    // ==================== EKSPOR PDF & EXCEL ====================
+    function exportToExcel() {
+      const rows = getFilteredRecords();
+      const sheetData = rows.map(r => ({
+        'Tanggal': r.tanggal,
+        'Waktu': r.waktu,
+        'Grup': r.grup,
+        'Catatan': r.catatan,
+        'Masuk': Number(r.masuk) || 0,
+        'Keluar': Number(r.keluar) || 0,
+        'Saldo': Number(r.runningBalance) || 0,
+        'Lampiran': r.lampiranUrl || ''
+      }));
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(sheetData);
+      XLSX.utils.book_append_sheet(wb, ws, state.currentGroup.substring(0, 30));
+      XLSX.writeFile(wb, `Laporan_${state.currentGroup.replace(/\s+/g, '_')}_${toIsoDate(new Date())}.xlsx`);
+      closeModal('exportModal');
+    }
+
+    function exportToPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const rows = getFilteredRecords();
+
+      doc.setFontSize(14);
+      doc.text(`Laporan Data — ${state.currentGroup}`, 14, 16);
+      doc.setFontSize(9.5);
+      doc.text(`Periode: ${getPeriodBounds().label} | Dicetak: ${toIsoDate(new Date())}`, 14, 22);
+
+      let totalIn = 0, totalOut = 0;
+      const body = rows.map(r => {
+        totalIn += Number(r.masuk) || 0;
+        totalOut += Number(r.keluar) || 0;
+        return [
+          `${r.tanggal} ${r.waktu}`,
+          r.catatan,
+          r.masuk > 0 ? formatNum(r.masuk) : '-',
+          r.keluar > 0 ? formatNum(r.keluar) : '-',
+          formatNum(r.runningBalance)
+        ];
+      });
+
+      doc.autoTable({
+        startY: 27,
+        head: [['Tanggal', 'Catatan', 'Masuk', 'Keluar', 'Saldo']],
+        body,
+        foot: [['', 'TOTAL', formatNum(totalIn), formatNum(totalOut), formatNum(totalIn - totalOut)]],
+        styles: { fontSize: 8.5 },
+        headStyles: { fillColor: [15, 23, 42] },
+        footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold' }
+      });
+
+      doc.save(`Laporan_${state.currentGroup.replace(/\s+/g, '_')}_${toIsoDate(new Date())}.pdf`);
+      closeModal('exportModal');
+    }
+
+    // ==================== UTILITAS ====================
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function showSyncBanner(msg, pulsing = true, autoHideMs = 0) {
+      if (syncBannerTimer) clearTimeout(syncBannerTimer);
+      document.getElementById('syncBannerText').textContent = msg;
+      const dot = document.getElementById('syncBannerDot');
+      if (dot) dot.classList.toggle('animate-ping', pulsing);
+      document.getElementById('syncBanner').classList.remove('hidden');
+      if (autoHideMs > 0) {
+        syncBannerTimer = setTimeout(() => hideSyncBanner(), autoHideMs);
+      }
+    }
+    function hideSyncBanner() {
+      if (syncBannerTimer) clearTimeout(syncBannerTimer);
+      document.getElementById('syncBanner').classList.add('hidden');
+    }
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+    function escapeAttr(str) {
+      return String(str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
