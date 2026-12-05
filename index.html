@@ -171,19 +171,19 @@
 
       <!-- Top Header Bar -->
       <header class="sticky top-0 z-20 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800">
-        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <div class="max-w-5xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-3">
           <!-- Kiri: Brand & Selector Akun -->
-          <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex items-center gap-2 min-w-0">
             <div class="md:hidden w-8 h-8 rounded-lg bg-emerald-600 text-white font-black flex items-center justify-center shrink-0">A</div>
-            <button onclick="openAccountModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200/70 dark:hover:bg-zinc-700/70 transition min-w-0">
+            <button onclick="openAccountModal()" class="h-9 flex items-center gap-2 px-2.5 sm:px-3 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200/70 dark:hover:bg-zinc-700/70 transition min-w-0">
               <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-              <span id="headerAccountTitle" class="font-bold text-sm sm:text-base truncate">Kas Utama</span>
+              <span id="headerAccountTitle" class="font-bold text-sm sm:text-base truncate max-w-[110px] sm:max-w-[200px]">Kas Utama</span>
               <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
             </button>
           </div>
 
           <!-- Tengah: Kolom Pencarian Cepat Desktop -->
-          <div class="hidden sm:flex flex-1 max-w-md items-center bg-slate-100 dark:bg-zinc-800 rounded-xl px-3 py-2 border border-transparent focus-within:border-emerald-500 transition">
+          <div class="hidden sm:flex flex-1 max-w-md h-9 items-center bg-slate-100 dark:bg-zinc-800 rounded-xl px-3 border border-transparent focus-within:border-emerald-500 transition">
             <svg class="w-4 h-4 text-slate-400 mr-2 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/></svg>
             <input id="searchInputDesktop" type="text" oninput="handleSearchInput(this.value)" placeholder="Cari catatan, nominal..." class="w-full bg-transparent text-xs sm:text-sm focus:outline-none" />
             <button id="btnClearSearchDesktop" onclick="clearSearch()" class="hidden text-slate-400 hover:text-slate-600 ml-1">
@@ -191,23 +191,30 @@
             </button>
           </div>
 
-          <!-- Kanan: Tombol Aksi Cepat -->
-          <div class="flex items-center gap-1.5">
-            <button onclick="openTxModal('in')" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+          <!-- Kanan: Tombol Aksi Cepat & Refresh Semua Perangkat -->
+          <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <button onclick="openTxModal('in')" class="hidden md:inline-flex h-9 items-center gap-1.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
               <span>+ Masuk</span>
             </button>
-            <button onclick="openTxModal('out')" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
+            <button onclick="openTxModal('out')" class="hidden md:inline-flex h-9 items-center gap-1.5 px-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
               <span>- Keluar</span>
             </button>
 
+            <!-- Tombol Refresh Semua Perangkat -->
+            <button id="btnGlobalRefresh" onclick="forceRefreshAllDevices()" class="w-9 h-9 inline-flex items-center justify-center rounded-xl md:border md:border-slate-200 md:dark:border-zinc-700 md:bg-slate-50 md:dark:bg-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-700/80 text-slate-600 dark:text-zinc-300 transition shrink-0" title="Refresh & Sinkronkan Semua Perangkat">
+              <svg id="iconGlobalRefresh" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+            </button>
+
             <!-- Tombol Icon Mobile -->
-            <button onclick="toggleMobileSearch()" class="sm:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300" title="Cari">
+            <button onclick="toggleMobileSearch()" class="sm:hidden w-9 h-9 inline-flex items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 shrink-0" title="Cari">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/></svg>
             </button>
-            <button onclick="openModal('exportModal')" class="md:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300" title="Laporan">
+            <button onclick="openModal('exportModal')" class="md:hidden w-9 h-9 inline-flex items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 shrink-0" title="Laporan">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
             </button>
-            <button onclick="toggleDarkMode()" class="md:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300" title="Mode Terang/Gelap">
+            <button onclick="toggleDarkMode()" class="md:hidden w-9 h-9 inline-flex items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 shrink-0" title="Mode Terang/Gelap">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
             </button>
           </div>
@@ -227,7 +234,7 @@
       <div id="syncBanner" class="hidden bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 text-xs px-4 py-1.5 border-b border-emerald-200 dark:border-emerald-800">
         <div class="max-w-5xl mx-auto flex items-center justify-between">
           <span id="syncBannerText">Menyinkronkan data...</span>
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+          <span id="syncBannerDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
         </div>
       </div>
 
@@ -389,7 +396,7 @@
             </button>
           </div>
 
-          <!-- Baris 2: Pemilih Tanggal (< 05-Des-2026 > [Kalender]) & Waktu ([Jam]) -->
+          <!-- Baris 2: Pemilih Tanggal & Waktu -->
           <div class="grid grid-cols-12 gap-2">
             <div class="col-span-7 flex items-center justify-between px-2.5 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950">
               <button type="button" onclick="shiftModalDate(-1)" class="p-1 text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded">
@@ -412,7 +419,7 @@
             </div>
           </div>
 
-          <!-- Baris 3: Kotak Nominal dengan Floating Label (Masuk / Keluar) & Ikon Kalkulator -->
+          <!-- Baris 3: Kotak Nominal dengan Floating Label & Kalkulator -->
           <div class="relative pt-1">
             <label id="txAmountFloatingLabel" class="absolute -top-1.5 left-3 px-1.5 bg-white dark:bg-zinc-900 text-xs font-bold text-emerald-600 dark:text-emerald-400 z-10">
               Masuk
@@ -605,6 +612,7 @@
       pendingFileData: null,
       calcExpr: '',
       initialized: false,
+      isRefreshing: false,
       data: {
         accounts: ['Kas Utama', 'Rekening Bank', 'Operasional', 'Tabungan'],
         transactions: []
@@ -613,6 +621,7 @@
 
     const HARI_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
     const BULAN_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    let syncBannerTimer = null;
 
     document.addEventListener('DOMContentLoaded', () => {
       initTheme();
@@ -675,6 +684,21 @@
       loadFromOneYearCache();
       renderAll();
       syncWithServerVersionCheck();
+
+      // Pantau perubahan versi dari perangkat lain saat tab kembali aktif atau berkala
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          syncWithServerVersionCheck();
+        }
+      });
+      window.addEventListener('focus', () => {
+        syncWithServerVersionCheck();
+      });
+      setInterval(() => {
+        if (document.visibilityState === 'visible' && navigator.onLine && !state.isRefreshing) {
+          syncWithServerVersionCheck();
+        }
+      }, 30000);
     }
 
     function initTheme() {
@@ -692,7 +716,7 @@
       if (badge) badge.textContent = isDark ? 'Gelap' : 'Terang';
     }
 
-    // ==================== CACHE 1 TAHUN ====================
+    // ==================== CACHE 1 TAHUN & REFRESH SEMUA PERANGKAT ====================
     function loadFromOneYearCache() {
       try {
         const raw = localStorage.getItem(CACHE_KEY);
@@ -737,24 +761,55 @@
     async function syncWithServerVersionCheck() {
       try {
         if (state.cacheVersion) {
-          const resVer = await fetch(`${GAS_URL}?action=version`);
+          const resVer = await fetch(`${GAS_URL}?action=version&t=${Date.now()}`);
           const jsonVer = await resVer.json();
           if (jsonVer.status === 'ok' && jsonVer.version === state.cacheVersion) {
             return;
           }
         }
 
-        showSyncBanner('Memuat data terbaru...');
-        const res = await fetch(`${GAS_URL}?action=getAll`);
+        showSyncBanner('Memuat pembaruan dari perangkat lain...');
+        const res = await fetch(`${GAS_URL}?action=getAll&t=${Date.now()}`);
         const json = await res.json();
         if (json.status === 'ok' && json.data) {
           saveToOneYearCache(json.data, json.version);
           renderAll();
+          showSyncBanner('Data berhasil disinkronkan', false, 2000);
+          return;
         }
       } catch (err) {
         console.warn('Mode offline:', err);
+      }
+      hideSyncBanner();
+    }
+
+    async function forceRefreshAllDevices() {
+      if (state.isRefreshing) return;
+      state.isRefreshing = true;
+
+      const btn = document.getElementById('btnGlobalRefresh');
+      const icon = document.getElementById('iconGlobalRefresh');
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add('animate-spin', 'text-emerald-600', 'dark:text-emerald-400');
+
+      showSyncBanner('Menyegarkan & menyinkronkan semua perangkat...', true);
+      try {
+        const res = await fetch(`${GAS_URL}?action=forceRefresh&t=${Date.now()}`);
+        const json = await res.json();
+        if (json.status === 'ok' && json.data) {
+          saveToOneYearCache(json.data, json.version);
+          renderAll();
+          showSyncBanner('Semua perangkat berhasil disinkronkan', false, 2200);
+        } else {
+          showSyncBanner('Gagal menyinkronkan data', false, 2500);
+        }
+      } catch (err) {
+        console.error('Gagal refresh global:', err);
+        showSyncBanner('Perangkat sedang offline, gagal memuat server', false, 2500);
       } finally {
-        hideSyncBanner();
+        state.isRefreshing = false;
+        if (btn) btn.disabled = false;
+        if (icon) icon.classList.remove('animate-spin', 'text-emerald-600', 'dark:text-emerald-400');
       }
     }
 
@@ -1472,7 +1527,7 @@
       closeModal('txModal');
       renderAll();
 
-      showSyncBanner(state.pendingFileData ? 'Mengunggah bukti & menyimpan transaksi...' : 'Menyimpan transaksi...');
+      showSyncBanner(state.pendingFileData ? 'Mengunggah bukti & menyimpan transaksi...' : 'Menyimpan transaksi...', true);
       try {
         const res = await fetch(GAS_URL, {
           method: 'POST',
@@ -1502,7 +1557,7 @@
       closeModal('txModal');
       renderAll();
 
-      showSyncBanner('Menghapus data...');
+      showSyncBanner('Menghapus data...', true);
       try {
         const res = await fetch(GAS_URL, {
           method: 'POST',
@@ -1589,7 +1644,7 @@
       closeModal('accountModal');
       renderAll();
 
-      showSyncBanner(`Menambahkan akun "${name}"...`);
+      showSyncBanner(`Menambahkan akun "${name}"...`, true);
       try {
         const res = await fetch(GAS_URL, {
           method: 'POST',
@@ -1620,7 +1675,7 @@
       renderAccountList();
       renderAll();
 
-      showSyncBanner('Memperbarui nama akun...');
+      showSyncBanner('Memperbarui nama akun...', true);
       try {
         const res = await fetch(GAS_URL, {
           method: 'POST',
@@ -1647,7 +1702,7 @@
       renderAccountList();
       renderAll();
 
-      showSyncBanner('Menghapus akun...');
+      showSyncBanner('Menghapus akun...', true);
       try {
         const res = await fetch(GAS_URL, {
           method: 'POST',
@@ -1725,11 +1780,18 @@
     // ==================== UTILITAS ====================
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-    function showSyncBanner(msg) {
+    function showSyncBanner(msg, pulsing = true, autoHideMs = 0) {
+      if (syncBannerTimer) clearTimeout(syncBannerTimer);
       document.getElementById('syncBannerText').textContent = msg;
+      const dot = document.getElementById('syncBannerDot');
+      if (dot) dot.classList.toggle('animate-ping', pulsing);
       document.getElementById('syncBanner').classList.remove('hidden');
+      if (autoHideMs > 0) {
+        syncBannerTimer = setTimeout(() => hideSyncBanner(), autoHideMs);
+      }
     }
     function hideSyncBanner() {
+      if (syncBannerTimer) clearTimeout(syncBannerTimer);
       document.getElementById('syncBanner').classList.add('hidden');
     }
     function escapeHtml(str) {
