@@ -102,10 +102,6 @@
         <span>Tema Tampilan</span>
         <span id="themeBadgeDesktop" class="px-2 py-0.5 rounded bg-slate-700 text-white font-semibold">Terang</span>
       </button>
-      <button onclick="openSettingsModal()" class="w-full py-2 px-3 rounded-lg bg-slate-800/60 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-        <span>Database &amp; Cache 1 Thn</span>
-        <span id="connDotDesktop" class="w-2 h-2 rounded-full bg-amber-400"></span>
-      </button>
     </div>
   </aside>
 
@@ -154,9 +150,6 @@
           <button onclick="toggleDarkMode()" class="md:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300" title="Mode Terang/Gelap">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
           </button>
-          <button onclick="openSettingsModal()" class="md:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300" title="Pengaturan">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          </button>
         </div>
       </div>
 
@@ -173,7 +166,7 @@
     <!-- Banner Status Sinkronisasi -->
     <div id="syncBanner" class="hidden bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 text-xs px-4 py-1.5 border-b border-emerald-200 dark:border-emerald-800">
       <div class="max-w-5xl mx-auto flex items-center justify-between">
-        <span id="syncBannerText">Menyinkronkan dengan Google Sheets...</span>
+        <span id="syncBannerText">Menyinkronkan data...</span>
         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
       </div>
     </div>
@@ -248,7 +241,7 @@
           <button onclick="shiftCalendarMonth(-1)" class="p-1.5 rounded-lg bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
           </button>
-          <span id="calendarMonthLabel" class="text-xs sm:text-sm font-bold">01-Jul-2026 -&gt; 31-Jul-2026</span>
+          <span id="calendarMonthLabel" class="text-xs sm:text-sm font-bold">01-Jul-2026 — 31-Jul-2026</span>
           <button onclick="shiftCalendarMonth(1)" class="p-1.5 rounded-lg bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
@@ -446,51 +439,16 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: PENGATURAN SPREADSHEET & CACHE 1 TAHUN ==================== -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-zinc-900 w-full max-w-sm rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-zinc-800 animate-modal space-y-3.5">
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-2.5">
-        <h3 class="font-extrabold text-sm">Koneksi Spreadsheet &amp; Cache</h3>
-        <button onclick="closeModal('settingsModal')" class="text-slate-400">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <div>
-        <label class="block text-xs font-bold text-slate-600 dark:text-zinc-400 mb-1">URL Web App Google Apps Script</label>
-        <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:border-emerald-500" />
-      </div>
-
-      <div class="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-900 text-xs space-y-1">
-        <div class="font-bold text-emerald-800 dark:text-emerald-300">Status Cache 1 Tahun (365 Hari):</div>
-        <div id="cacheStatusInfo" class="text-[11px] text-slate-600 dark:text-zinc-300">Memeriksa cache...</div>
-      </div>
-
-      <div class="flex gap-2 pt-1">
-        <button onclick="forceInvalidateAndSync()" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-zinc-800 text-xs font-bold">
-          Hanguskan Cache
-        </button>
-        <button onclick="saveGasSettings()" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">
-          Simpan &amp; Sinkronkan
-        </button>
-      </div>
-    </div>
-  </div>
-
   <script>
     /**
-     * SISTEM CACHE 1 TAHUN (365 HARI) + INVALIDASI OTOMATIS
+     * KONEKSI PERMANEN GOOGLE APPS SCRIPT & CACHE 1 TAHUN (365 HARI)
      */
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbx7FBpy2Xvw-mbhcYQY6uj_yPaTfHrOKSyjLrY_KOSrIUqfHypoo5lfvA32aDagS-k/exec';
     const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
     const CACHE_KEY = 'aruskas_cache_365d_v1';
-    const GAS_URL_KEY = 'aruskas_gas_webapp_url';
     const THEME_KEY = 'aruskas_theme_pref';
 
-    // Opsional: Tempel langsung URL Web App Google Apps Script Anda di sini
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbx7FBpy2Xvw-mbhcYQY6uj_yPaTfHrOKSyjLrY_KOSrIUqfHypoo5lfvA32aDagS-k/exec';
-
     const state = {
-      gasUrl: localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL,
       currentAccount: 'Kas Utama',
       currentView: 'transactions',
       summarySubTab: 'accounts',
@@ -536,7 +494,7 @@
       if (badge) badge.textContent = isDark ? 'Gelap' : 'Terang';
     }
 
-    // ==================== CACHE 1 TAHUN ====================
+    // ==================== CACHE 1 TAHUN OTOMATIS ====================
     function loadFromOneYearCache() {
       try {
         const raw = localStorage.getItem(CACHE_KEY);
@@ -574,33 +532,23 @@
       state.data = newData;
       state.cacheVersion = version;
       state.cacheExpiresAt = expiresAt;
-    }
-
-    function invalidateOneYearCache() {
-      localStorage.removeItem(CACHE_KEY);
-      state.cacheVersion = null;
-      state.cacheExpiresAt = null;
-    }
-
-    async function syncWithServerVersionCheck(forceFull = false) {
-      const dot = document.getElementById('connDotDesktop');
-      if (!state.gasUrl) {
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        return;
+      if (state.data.accounts && state.data.accounts.length > 0 && !state.data.accounts.includes(state.currentAccount)) {
+        state.currentAccount = state.data.accounts[0];
       }
-      if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+    }
 
+    async function syncWithServerVersionCheck() {
       try {
-        if (!forceFull && state.cacheVersion) {
-          const resVer = await fetch(`${state.gasUrl}?action=version`);
+        if (state.cacheVersion) {
+          const resVer = await fetch(`${GAS_URL}?action=version`);
           const jsonVer = await resVer.json();
           if (jsonVer.status === 'ok' && jsonVer.version === state.cacheVersion) {
-            return; // Cache 1 tahun masih sinkron
+            return; // Cache lokal 1 tahun masih sinkron & valid
           }
         }
 
-        showSyncBanner('Memperbarui data terbaru dari Spreadsheet...');
-        const res = await fetch(`${state.gasUrl}?action=getAll`);
+        showSyncBanner('Memuat data terbaru...');
+        const res = await fetch(`${GAS_URL}?action=getAll`);
         const json = await res.json();
         if (json.status === 'ok' && json.data) {
           saveToOneYearCache(json.data, json.version);
@@ -611,16 +559,6 @@
       } finally {
         hideSyncBanner();
       }
-    }
-
-    async function forceInvalidateAndSync() {
-      invalidateOneYearCache();
-      if (!state.gasUrl) {
-        alert('Cache lokal telah dihanguskan. Masukkan URL Google Apps Script untuk sinkronisasi online.');
-        renderAll();
-        return;
-      }
-      await syncWithServerVersionCheck(true);
     }
 
     // ==================== FORMATTER ====================
@@ -1137,24 +1075,22 @@
       closeModal('txModal');
       renderAll();
 
-      if (state.gasUrl) {
-        showSyncBanner('Menyimpan ke Spreadsheet & memperbarui Cache 1 Tahun...');
-        try {
-          const res = await fetch(state.gasUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'saveTransaction', transaction: txObj })
-          });
-          const json = await res.json();
-          if (json.status === 'ok' && json.data) {
-            saveToOneYearCache(json.data, json.version);
-            renderAll();
-          }
-        } catch (err) {
-          console.error('Gagal sync ke GAS:', err);
-        } finally {
-          hideSyncBanner();
+      showSyncBanner('Menyimpan transaksi...');
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveTransaction', transaction: txObj })
+        });
+        const json = await res.json();
+        if (json.status === 'ok' && json.data) {
+          saveToOneYearCache(json.data, json.version);
+          renderAll();
         }
+      } catch (err) {
+        console.error('Gagal sync ke GAS:', err);
+      } finally {
+        hideSyncBanner();
       }
     }
 
@@ -1168,22 +1104,20 @@
       closeModal('txModal');
       renderAll();
 
-      if (state.gasUrl) {
-        showSyncBanner('Menghapus data & memperbarui Cache 1 Tahun...');
-        try {
-          const res = await fetch(state.gasUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'deleteTransaction', id })
-          });
-          const json = await res.json();
-          if (json.status === 'ok' && json.data) {
-            saveToOneYearCache(json.data, json.version);
-            renderAll();
-          }
-        } finally {
-          hideSyncBanner();
+      showSyncBanner('Menghapus data...');
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'deleteTransaction', id })
+        });
+        const json = await res.json();
+        if (json.status === 'ok' && json.data) {
+          saveToOneYearCache(json.data, json.version);
+          renderAll();
         }
+      } finally {
+        hideSyncBanner();
       }
     }
 
@@ -1257,22 +1191,20 @@
       closeModal('accountModal');
       renderAll();
 
-      if (state.gasUrl) {
-        showSyncBanner(`Membuat Sheet "${name}" di Spreadsheet...`);
-        try {
-          const res = await fetch(state.gasUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'saveAccount', name })
-          });
-          const json = await res.json();
-          if (json.status === 'ok' && json.data) {
-            saveToOneYearCache(json.data, json.version);
-            renderAll();
-          }
-        } finally {
-          hideSyncBanner();
+      showSyncBanner(`Menambahkan akun "${name}"...`);
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveAccount', name })
+        });
+        const json = await res.json();
+        if (json.status === 'ok' && json.data) {
+          saveToOneYearCache(json.data, json.version);
+          renderAll();
         }
+      } finally {
+        hideSyncBanner();
       }
     }
 
@@ -1290,22 +1222,20 @@
       renderAccountList();
       renderAll();
 
-      if (state.gasUrl) {
-        showSyncBanner('Memperbarui nama Sheet Akun...');
-        try {
-          const res = await fetch(state.gasUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'saveAccount', oldName, name: clean })
-          });
-          const json = await res.json();
-          if (json.status === 'ok' && json.data) {
-            saveToOneYearCache(json.data, json.version);
-            renderAll();
-          }
-        } finally {
-          hideSyncBanner();
+      showSyncBanner('Memperbarui nama akun...');
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveAccount', oldName, name: clean })
+        });
+        const json = await res.json();
+        if (json.status === 'ok' && json.data) {
+          saveToOneYearCache(json.data, json.version);
+          renderAll();
         }
+      } finally {
+        hideSyncBanner();
       }
     }
 
@@ -1319,22 +1249,20 @@
       renderAccountList();
       renderAll();
 
-      if (state.gasUrl) {
-        showSyncBanner('Menghapus Akun...');
-        try {
-          const res = await fetch(state.gasUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'deleteAccount', name })
-          });
-          const json = await res.json();
-          if (json.status === 'ok' && json.data) {
-            saveToOneYearCache(json.data, json.version);
-            renderAll();
-          }
-        } finally {
-          hideSyncBanner();
+      showSyncBanner('Menghapus akun...');
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'deleteAccount', name })
+        });
+        const json = await res.json();
+        if (json.status === 'ok' && json.data) {
+          saveToOneYearCache(json.data, json.version);
+          renderAll();
         }
+      } finally {
+        hideSyncBanner();
       }
     }
 
@@ -1398,27 +1326,7 @@
       closeModal('exportModal');
     }
 
-    // ==================== PENGATURAN & UTILITAS ====================
-    function openSettingsModal() {
-      document.getElementById('gasUrlInput').value = state.gasUrl;
-      const infoEl = document.getElementById('cacheStatusInfo');
-      if (state.cacheExpiresAt) {
-        const expDate = new Date(state.cacheExpiresAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-        infoEl.innerHTML = `Aktif (Token: <code>${state.cacheVersion}</code>)<br/>Berlaku hingga: <b>${expDate}</b>`;
-      } else {
-        infoEl.textContent = 'Belum ada cache aktif (otomatis dibuat saat transaksi atau sinkronisasi).';
-      }
-      openModal('settingsModal');
-    }
-
-    async function saveGasSettings() {
-      const url = document.getElementById('gasUrlInput').value.trim();
-      state.gasUrl = url;
-      localStorage.setItem(GAS_URL_KEY, url);
-      closeModal('settingsModal');
-      if (url) await forceInvalidateAndSync();
-    }
-
+    // ==================== UTILITAS ====================
     function updateDatalists() {
       document.getElementById('categoryDatalist').innerHTML =
         (state.data.categories || []).map(c => `<option value="${escapeAttr(c)}">`).join('');
