@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ArusKas — Pencatatan Keuangan</title>
   <script>
-    // Cek status kunci perangkat sebelum halaman dirender agar tidak berkedip
     (function () {
       try {
         if (localStorage.getItem('aruskas_device_unlocked_v1') === 'true') {
@@ -46,7 +45,6 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Kontrol tampilan layar kunci vs aplikasi utama */
     html[data-unlocked="true"] #lockScreen { display: none !important; }
     html:not([data-unlocked="true"]) #appWrapper { display: none !important; }
 
@@ -187,7 +185,7 @@
           <!-- Tengah: Kolom Pencarian Cepat Desktop -->
           <div class="hidden sm:flex flex-1 max-w-md items-center bg-slate-100 dark:bg-zinc-800 rounded-xl px-3 py-2 border border-transparent focus-within:border-emerald-500 transition">
             <svg class="w-4 h-4 text-slate-400 mr-2 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/></svg>
-            <input id="searchInputDesktop" type="text" oninput="handleSearchInput(this.value)" placeholder="Cari catatan, kategori, nominal..." class="w-full bg-transparent text-xs sm:text-sm focus:outline-none" />
+            <input id="searchInputDesktop" type="text" oninput="handleSearchInput(this.value)" placeholder="Cari catatan, nominal..." class="w-full bg-transparent text-xs sm:text-sm focus:outline-none" />
             <button id="btnClearSearchDesktop" onclick="clearSearch()" class="hidden text-slate-400 hover:text-slate-600 ml-1">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
@@ -472,16 +470,7 @@
             </button>
           </div>
 
-          <!-- Baris 5: Pilihan Akun & Kategori yang Ringkas -->
-          <div class="grid grid-cols-2 gap-2">
-            <input id="txAccount" list="accountDatalist" type="text" required placeholder="Akun" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 focus:outline-none focus:border-emerald-500" />
-            <datalist id="accountDatalist"></datalist>
-
-            <input id="txCategory" list="categoryDatalist" type="text" placeholder="Kategori / Kelompok" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 focus:outline-none focus:border-emerald-500" />
-            <datalist id="categoryDatalist"></datalist>
-          </div>
-
-          <!-- Baris 6: Dua Tombol Bawah (Tambahkan bukti & Tambahkan Barang) -->
+          <!-- Baris 5: Dua Tombol Bawah (Tambahkan bukti & Tambahkan Barang) -->
           <div class="grid grid-cols-2 gap-2.5">
             <button type="button" onclick="document.getElementById('txFileInput').click()" class="flex items-center justify-between px-3 py-2.5 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:bg-slate-50 dark:hover:bg-zinc-900 text-left transition">
               <span id="buktiBtnLabel" class="text-xs font-medium text-slate-600 dark:text-zinc-300 leading-tight">Tambahkan<br/>bukti</span>
@@ -598,7 +587,7 @@
     const DEVICE_UNLOCK_KEY = 'aruskas_device_unlocked_v1';
     const PASS_TOKEN = 'aGFraW0uOTI=';
     const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
-    const CACHE_KEY = 'aruskas_cache_365d_v1';
+    const CACHE_KEY = 'aruskas_cache_365d_v3';
     const THEME_KEY = 'aruskas_theme_pref';
 
     const state = {
@@ -618,8 +607,6 @@
       initialized: false,
       data: {
         accounts: ['Kas Utama', 'Rekening Bank', 'Operasional', 'Tabungan'],
-        categories: ['Gaji', 'Operasional', 'Konsumsi', 'Transportasi', 'Tagihan', 'Umum'],
-        types: ['Masuk', 'Keluar'],
         transactions: []
       }
     };
@@ -847,7 +834,7 @@
         if (bounds.start && t.tanggal < bounds.start) return false;
         if (bounds.end && t.tanggal > bounds.end) return false;
         if (q) {
-          const hay = `${t.keterangan} ${t.kategori} ${t.jenis} ${t.masuk} ${t.keluar}`.toLowerCase();
+          const hay = `${t.keterangan} ${t.masuk} ${t.keluar}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -867,7 +854,6 @@
 
       updateNavActiveStyles();
       updatePeriodUI();
-      updateDatalists();
 
       if (state.currentView === 'transactions') renderTransactionList();
       else if (state.currentView === 'calendar') renderCalendarView();
@@ -959,7 +945,6 @@
                 <div class="text-sm font-semibold text-slate-900 dark:text-zinc-100 truncate">${escapeHtml(tx.keterangan)}</div>
                 <div class="flex flex-wrap items-center gap-1.5 mt-1">
                   <span class="text-[11px] text-slate-400">${escapeHtml(tx.waktu)}</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 font-medium">${escapeHtml(tx.kategori)}</span>
                   ${buktiIcon}
                 </div>
               </div>
@@ -1048,7 +1033,7 @@
           <div onclick="openEditTxModal('${t.id}')" class="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 cursor-pointer">
             <div>
               <div class="text-xs font-bold">${escapeHtml(t.keterangan)}</div>
-              <div class="text-[11px] text-slate-400">${escapeHtml(t.waktu)} • ${escapeHtml(t.kategori)}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(t.waktu)}</div>
             </div>
             <div class="text-xs font-extrabold ${isIn ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
               ${isIn ? '+' + formatNum(t.masuk) : '-' + formatNum(t.keluar)}
@@ -1389,7 +1374,6 @@
       document.getElementById('itemRowsContainer').innerHTML = '';
 
       setTxDirection(direction);
-      document.getElementById('txAccount').value = state.currentAccount;
 
       const now = new Date();
       document.getElementById('txDate').value = toIsoDate(now);
@@ -1416,8 +1400,6 @@
       setTxDirection(isIn ? 'in' : 'out');
       document.getElementById('txAmount').value = isIn ? tx.masuk : tx.keluar;
       document.getElementById('txDesc').value = tx.keterangan;
-      document.getElementById('txCategory').value = tx.kategori || 'Umum';
-      document.getElementById('txAccount').value = tx.akun;
       document.getElementById('txDate').value = tx.tanggal;
       document.getElementById('txTime').value = tx.waktu || '12:00';
       syncModalDateDisplay();
@@ -1442,13 +1424,14 @@
 
     async function submitTransaction(e) {
       e.preventDefault();
-      const id = document.getElementById('txId').value || ('TX-' + Date.now());
+      const existingId = document.getElementById('txId').value;
+      const id = existingId || ('TX-' + Date.now());
+      const existingTx = existingId ? (state.data.transactions || []).find(t => t.id === existingId) : null;
+
       const dir = document.getElementById('txDirection').value;
       const amount = Number(document.getElementById('txAmount').value) || 0;
       const desc = document.getElementById('txDesc').value.trim();
-      const category = document.getElementById('txCategory').value.trim() || 'Umum';
-      const type = dir === 'in' ? 'Masuk' : 'Keluar';
-      const account = document.getElementById('txAccount').value.trim() || state.currentAccount;
+      const account = existingTx ? existingTx.akun : state.currentAccount;
       const date = document.getElementById('txDate').value;
       const time = document.getElementById('txTime').value;
       const existingBuktiUrl = document.getElementById('txExistingBuktiUrl').value;
@@ -1469,8 +1452,6 @@
         tanggal: date,
         waktu: time,
         akun: account,
-        jenis: type,
-        kategori: category,
         keterangan: finalDesc,
         masuk: dir === 'in' ? amount : 0,
         keluar: dir === 'out' ? amount : 0,
@@ -1480,7 +1461,6 @@
 
       const updated = JSON.parse(JSON.stringify(state.data));
       if (!updated.accounts.includes(account)) updated.accounts.push(account);
-      if (!updated.categories.includes(category)) updated.categories.push(category);
 
       const idx = updated.transactions.findIndex(t => t.id === id);
       const localCopy = { ...txObj };
@@ -1488,7 +1468,6 @@
       if (idx !== -1) updated.transactions[idx] = localCopy;
       else updated.transactions.push(localCopy);
 
-      state.currentAccount = account;
       saveToOneYearCache(updated, 'pending_' + Date.now());
       closeModal('txModal');
       renderAll();
@@ -1692,8 +1671,6 @@
         'Tanggal': r.tanggal,
         'Waktu': r.waktu,
         'Akun': r.akun,
-        'Jenis': r.jenis,
-        'Kategori': r.kategori,
         'Catatan': r.keterangan,
         'Masuk': Number(r.masuk) || 0,
         'Keluar': Number(r.keluar) || 0,
@@ -1724,7 +1701,7 @@
         totalOut += Number(r.keluar) || 0;
         return [
           `${r.tanggal} ${r.waktu}`,
-          `${r.keterangan} [${r.kategori}]`,
+          r.keterangan,
           r.masuk > 0 ? formatNum(r.masuk) : '-',
           r.keluar > 0 ? formatNum(r.keluar) : '-',
           formatNum(r.runningBalance)
@@ -1746,13 +1723,6 @@
     }
 
     // ==================== UTILITAS ====================
-    function updateDatalists() {
-      document.getElementById('categoryDatalist').innerHTML =
-        (state.data.categories || []).map(c => `<option value="${escapeAttr(c)}">`).join('');
-      document.getElementById('accountDatalist').innerHTML =
-        (state.data.accounts || []).map(a => `<option value="${escapeAttr(a)}">`).join('');
-    }
-
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
     function showSyncBanner(msg) {
