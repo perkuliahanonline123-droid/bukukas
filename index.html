@@ -3,7 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ArusKas — Pencatatan Keuangan &amp; Ledger</title>
+  <title>ArusKas — Pencatatan Keuangan</title>
+  <script>
+    // Cek status kunci perangkat sebelum halaman dirender agar tidak berkedip
+    (function () {
+      try {
+        if (localStorage.getItem('aruskas_device_unlocked_v1') === 'true') {
+          document.documentElement.setAttribute('data-unlocked', 'true');
+        }
+        if (localStorage.getItem('aruskas_theme_pref') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -32,418 +45,558 @@
     body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Kontrol tampilan layar kunci vs aplikasi utama */
+    html[data-unlocked="true"] #lockScreen { display: none !important; }
+    html:not([data-unlocked="true"]) #appWrapper { display: none !important; }
+
     @keyframes fadeScale {
       from { opacity: 0; transform: scale(0.97) translateY(8px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
     .animate-modal { animation: fadeScale 0.18s ease-out forwards; }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake { animation: shakeX 0.32s ease-in-out; }
   </style>
 </head>
-<body class="bg-slate-100 dark:bg-zinc-950 text-slate-800 dark:text-zinc-100 transition-colors duration-200 min-h-screen flex flex-col md:flex-row">
+<body class="bg-slate-100 dark:bg-zinc-950 text-slate-800 dark:text-zinc-100 transition-colors duration-200 min-h-screen">
 
-  <!-- ==================== SIDEBAR DESKTOP ==================== -->
-  <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-slate-900 dark:bg-zinc-900 text-slate-100 border-r border-slate-800 dark:border-zinc-800 z-30">
-    <!-- Logo Brand -->
-    <div class="px-5 py-5 flex items-center gap-3 border-b border-slate-800 dark:border-zinc-800">
-      <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg shadow-emerald-500/20">
-        A
-      </div>
-      <div>
-        <div class="font-bold text-base tracking-tight text-white">ArusKas</div>
-        <div class="text-[11px] text-slate-400">Smart Sheet Ledger</div>
-      </div>
-    </div>
-
-    <!-- Pemilih Akun Aktif -->
-    <div class="p-4 border-b border-slate-800 dark:border-zinc-800">
-      <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 mb-1.5">Akun Aktif</div>
-      <button onclick="openAccountModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800/90 dark:bg-zinc-800 hover:bg-slate-800 border border-slate-700/70 transition text-left">
-        <div class="min-w-0">
-          <div id="sidebarAccountName" class="font-semibold text-sm text-white truncate">Kas Utama</div>
-          <div id="sidebarAccountBal" class="text-xs text-emerald-400 font-medium mt-0.5">Saldo: 0</div>
+  <!-- ==================== LAYAR KUNCI SANDI (SEKALI PER PERANGKAT) ==================== -->
+  <div id="lockScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-100 dark:bg-zinc-950">
+    <div id="lockCard" class="w-full max-w-sm bg-white dark:bg-zinc-900 rounded-3xl p-6 sm:p-7 shadow-xl border border-slate-200/80 dark:border-zinc-800 animate-modal">
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-2xl shadow-lg shadow-emerald-500/25 mb-3">
+          A
         </div>
-        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4"/>
-        </svg>
-      </button>
-    </div>
+        <h1 class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">ArusKas</h1>
+        <p class="text-xs text-slate-500 dark:text-zinc-400 mt-1">Masukkan sandi untuk membuka aplikasi di perangkat ini</p>
+      </div>
 
-    <!-- Navigasi Utama -->
-    <nav class="flex-1 px-3 py-4 space-y-1 text-sm overflow-y-auto">
-      <button data-nav="transactions" onclick="switchView('transactions')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-        <span>Mutasi Transaksi</span>
-      </button>
-      <button data-nav="calendar" onclick="switchView('calendar')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-        <span>Kalender Arus</span>
-      </button>
-      <button data-nav="summary" onclick="switchView('summary')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
-        <span>Ringkasan &amp; Rekap</span>
-      </button>
-      <button onclick="openAccountModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800/70 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-        <span>Kelola Akun (Auto-Sheet)</span>
-      </button>
-    </nav>
+      <form onsubmit="handleUnlockSubmit(event)" class="space-y-3.5">
+        <div class="relative">
+          <input id="devicePasswordInput" type="password" autocomplete="current-password" required autofocus placeholder="Masukkan sandi..." class="w-full pl-4 pr-11 py-3 text-sm font-semibold rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:border-emerald-500" />
+          <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300" title="Tampilkan/Sembunyikan Sandi">
+            <svg id="eyeIconShow" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+            </svg>
+            <svg id="eyeIconHide" class="hidden w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+            </svg>
+          </button>
+        </div>
 
-    <!-- Footer Sidebar -->
-    <div class="p-3 border-t border-slate-800 dark:border-zinc-800 space-y-1.5 text-xs">
-      <div class="grid grid-cols-2 gap-1.5">
-        <button onclick="exportToPDF()" class="py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium flex items-center justify-center gap-1.5">
-          <span class="text-rose-400 font-bold">PDF</span> Unduh
+        <p id="lockErrorMsg" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 text-center">
+          Sandi tidak sesuai. Silakan periksa kembali.
+        </p>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition">
+          Buka Aplikasi
         </button>
-        <button onclick="exportToExcel()" class="py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium flex items-center justify-center gap-1.5">
-          <span class="text-emerald-400 font-bold">XLS</span> Unduh
-        </button>
-      </div>
-      <button onclick="toggleDarkMode()" class="w-full py-2 px-3 rounded-lg bg-slate-800/60 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-        <span>Tema Tampilan</span>
-        <span id="themeBadgeDesktop" class="px-2 py-0.5 rounded bg-slate-700 text-white font-semibold">Terang</span>
-      </button>
-    </div>
-  </aside>
-
-  <!-- ==================== AREA KONTEN UTAMA ==================== -->
-  <div class="flex-1 md:pl-64 flex flex-col min-h-screen pb-24 md:pb-8">
-
-    <!-- Top Header Bar (Mobile & Desktop) -->
-    <header class="sticky top-0 z-20 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800">
-      <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-        <!-- Kiri: Brand & Selector Akun Mobile -->
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="md:hidden w-8 h-8 rounded-lg bg-emerald-600 text-white font-black flex items-center justify-center shrink-0">A</div>
-          <button onclick="openAccountModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200/70 dark:hover:bg-zinc-700/70 transition min-w-0">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-            <span id="headerAccountTitle" class="font-bold text-sm sm:text-base truncate">Kas Utama</span>
-            <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-          </button>
-        </div>
-
-        <!-- Tengah: Kolom Pencarian Cepat Desktop -->
-        <div class="hidden sm:flex flex-1 max-w-md items-center bg-slate-100 dark:bg-zinc-800 rounded-xl px-3 py-2 border border-transparent focus-within:border-emerald-500 transition">
-          <svg class="w-4 h-4 text-slate-400 mr-2 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/></svg>
-          <input id="searchInputDesktop" type="text" oninput="handleSearchInput(this.value)" placeholder="Cari catatan, kategori, pengelompokan, nominal..." class="w-full bg-transparent text-xs sm:text-sm focus:outline-none" />
-          <button id="btnClearSearchDesktop" onclick="clearSearch()" class="hidden text-slate-400 hover:text-slate-600 ml-1">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
-
-        <!-- Kanan: Tombol Aksi Cepat -->
-        <div class="flex items-center gap-1.5">
-          <!-- Tombol Masuk & Keluar Desktop -->
-          <button onclick="openTxModal('in')" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
-            <span>+ Masuk</span>
-          </button>
-          <button onclick="openTxModal('out')" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
-            <span>- Keluar</span>
-          </button>
-
-          <!-- Tombol Icon Mobile -->
-          <button onclick="toggleMobileSearch()" class="sm:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300" title="Cari">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/></svg>
-          </button>
-          <button onclick="openModal('exportModal')" class="md:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300" title="Laporan">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-          </button>
-          <button onclick="toggleDarkMode()" class="md:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300" title="Mode Terang/Gelap">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Search Bar Khusus Mobile -->
-      <div id="mobileSearchBox" class="hidden sm:hidden px-4 pb-3">
-        <div class="flex items-center bg-slate-100 dark:bg-zinc-800 rounded-xl px-3 py-2">
-          <svg class="w-4 h-4 text-slate-400 mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/></svg>
-          <input id="searchInputMobile" type="text" oninput="handleSearchInput(this.value)" placeholder="Cari transaksi..." class="w-full bg-transparent text-sm focus:outline-none" />
-          <button onclick="clearSearch(); toggleMobileSearch()" class="text-xs text-slate-500 font-semibold ml-2">Tutup</button>
-        </div>
-      </div>
-    </header>
-
-    <!-- Banner Status Sinkronisasi -->
-    <div id="syncBanner" class="hidden bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 text-xs px-4 py-1.5 border-b border-emerald-200 dark:border-emerald-800">
-      <div class="max-w-5xl mx-auto flex items-center justify-between">
-        <span id="syncBannerText">Menyinkronkan data...</span>
-        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-      </div>
-    </div>
-
-    <!-- Container Utama -->
-    <div class="max-w-5xl w-full mx-auto px-4 pt-4 space-y-4 flex-1">
-
-      <!-- 3 Kartu KPI Ringkasan (Total Masuk | Total Keluar | Saldo) -->
-      <section class="grid grid-cols-3 gap-2.5 sm:gap-4">
-        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-3 sm:p-4 border border-slate-200/80 dark:border-zinc-800 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-zinc-400">Total Masuk</span>
-            <span class="hidden sm:inline-flex w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 items-center justify-center text-xs font-bold">&darr;</span>
-          </div>
-          <div id="kpiTotalIn" class="text-sm sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 truncate">0</div>
-        </div>
-
-        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-3 sm:p-4 border border-slate-200/80 dark:border-zinc-800 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-zinc-400">Total Keluar</span>
-            <span class="hidden sm:inline-flex w-6 h-6 rounded-lg bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 items-center justify-center text-xs font-bold">&uarr;</span>
-          </div>
-          <div id="kpiTotalOut" class="text-sm sm:text-xl font-extrabold text-rose-600 dark:text-rose-400 mt-1 truncate">0</div>
-        </div>
-
-        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-3 sm:p-4 border border-slate-200/80 dark:border-zinc-800 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-zinc-400">Saldo</span>
-            <span class="hidden sm:inline-flex w-6 h-6 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 items-center justify-center text-xs font-bold">=</span>
-          </div>
-          <div id="kpiBalance" class="text-sm sm:text-xl font-extrabold text-slate-900 dark:text-white mt-1 truncate">0</div>
-        </div>
-      </section>
-
-      <!-- Filter Periode & Navigasi Tanggal -->
-      <section id="periodControlBar" class="bg-white dark:bg-zinc-900 rounded-2xl p-2.5 border border-slate-200/80 dark:border-zinc-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div class="flex items-center gap-1 bg-slate-100 dark:bg-zinc-800 p-1 rounded-xl overflow-x-auto no-scrollbar">
-          <button data-period="all" onclick="setPeriod('all')" class="period-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Semua</button>
-          <button data-period="daily" onclick="setPeriod('daily')" class="period-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Harian</button>
-          <button data-period="weekly" onclick="setPeriod('weekly')" class="period-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Mingguan</button>
-          <button data-period="monthly" onclick="setPeriod('monthly')" class="period-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Bulanan</button>
-          <button data-period="yearly" onclick="setPeriod('yearly')" class="period-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Tahunan</button>
-        </div>
-
-        <div class="flex items-center justify-between sm:justify-end gap-2 px-1">
-          <button id="btnPrevPeriod" onclick="shiftPeriod(-1)" class="p-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 invisible">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          </button>
-          <span id="periodRangeLabel" class="text-xs font-bold text-slate-700 dark:text-zinc-300">Semua Periode</span>
-          <button id="btnNextPeriod" onclick="shiftPeriod(1)" class="p-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 invisible">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-          </button>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW 1: DAFTAR MUTASI TRANSAKSI ==================== -->
-      <main id="viewTransactions" class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-sm overflow-hidden">
-        <!-- Header Kolom -->
-        <div class="grid grid-cols-12 px-4 py-3 bg-slate-50 dark:bg-zinc-800/70 border-b border-slate-200 dark:border-zinc-800 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-          <div class="col-span-6 sm:col-span-6">Tanggal &amp; Keterangan</div>
-          <div class="col-span-3 sm:col-span-2 text-right text-emerald-600 dark:text-emerald-400">Masuk</div>
-          <div class="col-span-3 sm:col-span-2 text-right text-rose-600 dark:text-rose-400">Keluar</div>
-          <div class="hidden sm:block sm:col-span-2 text-right">Saldo</div>
-        </div>
-
-        <div id="transactionListContainer" class="divide-y divide-slate-100 dark:divide-zinc-800"></div>
-      </main>
-
-      <!-- ==================== VIEW 2: KALENDER BULANAN ==================== -->
-      <section id="viewCalendar" class="hidden bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-sm overflow-hidden">
-        <div class="px-4 py-3 bg-slate-50 dark:bg-zinc-800/70 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
-          <button onclick="shiftCalendarMonth(-1)" class="p-1.5 rounded-lg bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          </button>
-          <span id="calendarMonthLabel" class="text-xs sm:text-sm font-bold">01-Jul-2026 — 31-Jul-2026</span>
-          <button onclick="shiftCalendarMonth(1)" class="p-1.5 rounded-lg bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-7 bg-slate-100/70 dark:bg-zinc-800/40 border-b border-slate-200 dark:border-zinc-800 text-[11px] font-bold text-center py-2 text-slate-500">
-          <div class="text-rose-500">Min</div>
-          <div>Sen</div>
-          <div>Sel</div>
-          <div>Rab</div>
-          <div>Kam</div>
-          <div>Jum</div>
-          <div>Sab</div>
-        </div>
-
-        <div id="calendarGrid" class="grid grid-cols-7 border-l border-slate-100 dark:border-zinc-800"></div>
-
-        <div class="p-4 border-t border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900">
-          <div id="calendarSelectedDayTitle" class="text-xs font-bold text-slate-500 mb-2">Ketuk tanggal pada kalender untuk melihat rincian mutasi</div>
-          <div id="calendarSelectedDayList" class="space-y-2"></div>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW 3: RINGKASAN PER AKUN & HARIAN ==================== -->
-      <section id="viewSummary" class="hidden space-y-4">
-        <div class="bg-white dark:bg-zinc-900 p-1.5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 inline-flex gap-1">
-          <button id="tabSumAccounts" onclick="setSummarySubTab('accounts')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white dark:bg-emerald-600">Ringkasan per Akun</button>
-          <button id="tabSumDaily" onclick="setSummarySubTab('daily')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-zinc-400">Ikhtisar Harian</button>
-        </div>
-
-        <div id="summaryAccountsContent" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-
-        <div id="summaryDailyContent" class="hidden bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 overflow-hidden">
-          <div class="grid grid-cols-4 px-4 py-3 bg-slate-50 dark:bg-zinc-800/70 border-b border-slate-200 dark:border-zinc-800 text-xs font-bold text-slate-500">
-            <div>Tanggal</div>
-            <div class="text-right text-emerald-600">Masuk</div>
-            <div class="text-right text-rose-600">Keluar</div>
-            <div class="text-right">Selisih</div>
-          </div>
-          <div id="summaryDailyRows" class="divide-y divide-slate-100 dark:divide-zinc-800"></div>
-        </div>
-      </section>
-
-    </div>
-  </div>
-
-  <!-- ==================== FLOATING ACTION & BOTTOM NAV MOBILE ==================== -->
-  <div class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-zinc-900/95 backdrop-blur border-t border-slate-200 dark:border-zinc-800 px-3 pt-2 pb-2.5 shadow-lg">
-    <div class="grid grid-cols-2 gap-2 mb-2">
-      <button onclick="openTxModal('in')" class="py-2 rounded-xl bg-emerald-600 active:scale-[0.98] text-white font-bold text-xs shadow-sm">
-        + Masuk
-      </button>
-      <button onclick="openTxModal('out')" class="py-2 rounded-xl bg-rose-600 active:scale-[0.98] text-white font-bold text-xs shadow-sm">
-        - Keluar
-      </button>
-    </div>
-    <div class="grid grid-cols-4 text-[10px] font-semibold text-slate-500 dark:text-zinc-400 text-center">
-      <button onclick="switchView('transactions')" class="mobile-nav-btn py-1 text-emerald-600 dark:text-emerald-400" data-mnav="transactions">Mutasi</button>
-      <button onclick="switchView('calendar')" class="mobile-nav-btn py-1" data-mnav="calendar">Kalender</button>
-      <button onclick="switchView('summary')" class="mobile-nav-btn py-1" data-mnav="summary">Ringkasan</button>
-      <button onclick="openAccountModal()" class="py-1">Akun</button>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: INPUT / EDIT TRANSAKSI ==================== -->
-  <div id="txModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-zinc-900 w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-zinc-800 animate-modal max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-zinc-800">
-        <h3 id="txModalTitle" class="font-extrabold text-base text-emerald-600">Catat Transaksi Masuk</h3>
-        <button onclick="closeModal('txModal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <form id="txForm" onsubmit="submitTransaction(event)" class="space-y-3.5 mt-4">
-        <input type="hidden" id="txId" />
-        <input type="hidden" id="txDirection" value="in" />
-
-        <div>
-          <label class="block text-xs font-bold text-slate-600 dark:text-zinc-400 mb-1">Nominal (Rp)</label>
-          <input id="txAmount" type="number" step="any" min="1" required placeholder="0" class="w-full px-3.5 py-2.5 text-xl font-extrabold rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:border-emerald-500" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-600 dark:text-zinc-400 mb-1">Keterangan</label>
-          <input id="txDesc" type="text" required placeholder="Contoh: Pembayaran proyek, Listrik, Gaji" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:border-emerald-500" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-zinc-400 mb-1">Kategori</label>
-            <input id="txCategory" list="categoryDatalist" type="text" placeholder="Pilih / ketik baru" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:border-emerald-500" />
-            <datalist id="categoryDatalist"></datalist>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-zinc-400 mb-1">Jenis Transaksi</label>
-            <input id="txType" list="typeDatalist" type="text" placeholder="Masuk / Keluar / Lainnya" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:border-emerald-500" />
-            <datalist id="typeDatalist"></datalist>
-          </div>
-        </div>
-
-        <!-- Pengelompokan Kustom Dinamis (Otomatis Tambah Kolom di Spreadsheet) -->
-        <div class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/80 dark:border-zinc-700/70 space-y-2">
-          <div class="text-[11px] font-bold text-slate-600 dark:text-zinc-300">Pengelompokan Tambahan (Opsional)</div>
-          <div class="grid grid-cols-2 gap-2">
-            <input id="txGroupKey" list="groupKeyDatalist" type="text" placeholder="Nama kolom (mis: Divisi)" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus:outline-none focus:border-emerald-500" />
-            <datalist id="groupKeyDatalist"></datalist>
-            <input id="txGroupVal" type="text" placeholder="Nilai (mis: Akademik)" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus:outline-none focus:border-emerald-500" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-600 dark:text-zinc-400 mb-1">Akun</label>
-          <input id="txAccount" list="accountDatalist" type="text" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:border-emerald-500" />
-          <datalist id="accountDatalist"></datalist>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-zinc-400 mb-1">Tanggal</label>
-            <input id="txDate" type="date" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:border-emerald-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-zinc-400 mb-1">Waktu</label>
-            <input id="txTime" type="time" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:border-emerald-500" />
-          </div>
-        </div>
-
-        <div class="pt-2 flex items-center gap-2">
-          <button id="btnDeleteTx" type="button" onclick="deleteCurrentTransaction()" class="hidden px-4 py-2.5 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 font-bold text-xs">
-            Hapus
-          </button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-slate-900 dark:bg-emerald-600 hover:opacity-95 text-white font-bold text-sm shadow">
-            Simpan Data
-          </button>
-        </div>
       </form>
     </div>
   </div>
 
-  <!-- ==================== MODAL: KELOLA AKUN (AUTO-SHEET) ==================== -->
-  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-zinc-900 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 dark:border-zinc-800 overflow-hidden animate-modal">
-      <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 dark:border-zinc-800">
-        <span class="font-extrabold text-sm">Pilih atau Tambah Akun</span>
-        <div class="flex items-center gap-2">
-          <button id="btnToggleEditAccount" onclick="toggleEditAccountMode()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-xs font-bold">Edit</button>
-          <button onclick="closeModal('accountModal')" class="text-slate-400 hover:text-slate-600">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+  <!-- ==================== WRAPPER APLIKASI UTAMA ==================== -->
+  <div id="appWrapper" class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- ==================== SIDEBAR DESKTOP ==================== -->
+    <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-slate-900 dark:bg-zinc-900 text-slate-100 border-r border-slate-800 dark:border-zinc-800 z-30">
+      <div class="px-5 py-5 flex items-center gap-3 border-b border-slate-800 dark:border-zinc-800">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg shadow-emerald-500/20">
+          A
+        </div>
+        <div>
+          <div class="font-bold text-base tracking-tight text-white">ArusKas</div>
+          <div class="text-[11px] text-slate-400">Catatan Keuangan</div>
+        </div>
+      </div>
+
+      <!-- Pemilih Akun Aktif -->
+      <div class="p-4 border-b border-slate-800 dark:border-zinc-800">
+        <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 mb-1.5">Akun Aktif</div>
+        <button onclick="openAccountModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800/90 dark:bg-zinc-800 hover:bg-slate-800 border border-slate-700/70 transition text-left">
+          <div class="min-w-0">
+            <div id="sidebarAccountName" class="font-semibold text-sm text-white truncate">Kas Utama</div>
+            <div id="sidebarAccountBal" class="text-xs text-emerald-400 font-medium mt-0.5">Saldo: 0</div>
+          </div>
+          <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Navigasi Utama -->
+      <nav class="flex-1 px-3 py-4 space-y-1 text-sm overflow-y-auto">
+        <button data-nav="transactions" onclick="switchView('transactions')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          <span>Mutasi Transaksi</span>
+        </button>
+        <button data-nav="calendar" onclick="switchView('calendar')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>Kalender Arus</span>
+        </button>
+        <button data-nav="summary" onclick="switchView('summary')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+          <span>Ringkasan &amp; Rekap</span>
+        </button>
+        <button onclick="openAccountModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800/70 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          <span>Kelola Akun</span>
+        </button>
+      </nav>
+
+      <!-- Footer Sidebar -->
+      <div class="p-3 border-t border-slate-800 dark:border-zinc-800 space-y-1.5 text-xs">
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="exportToPDF()" class="py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium flex items-center justify-center gap-1.5">
+            <span class="text-rose-400 font-bold">PDF</span> Unduh
+          </button>
+          <button onclick="exportToExcel()" class="py-2 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium flex items-center justify-center gap-1.5">
+            <span class="text-emerald-400 font-bold">XLS</span> Unduh
+          </button>
+        </div>
+        <button onclick="toggleDarkMode()" class="w-full py-2 px-3 rounded-lg bg-slate-800/60 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
+          <span>Tema Tampilan</span>
+          <span id="themeBadgeDesktop" class="px-2 py-0.5 rounded bg-slate-700 text-white font-semibold">Terang</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== AREA KONTEN UTAMA ==================== -->
+    <div class="flex-1 md:pl-64 flex flex-col min-h-screen pb-24 md:pb-8">
+
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-20 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+          <!-- Kiri: Brand & Selector Akun -->
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="md:hidden w-8 h-8 rounded-lg bg-emerald-600 text-white font-black flex items-center justify-center shrink-0">A</div>
+            <button onclick="openAccountModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200/70 dark:hover:bg-zinc-700/70 transition min-w-0">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+              <span id="headerAccountTitle" class="font-bold text-sm sm:text-base truncate">Kas Utama</span>
+              <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+          </div>
+
+          <!-- Tengah: Kolom Pencarian Cepat Desktop -->
+          <div class="hidden sm:flex flex-1 max-w-md items-center bg-slate-100 dark:bg-zinc-800 rounded-xl px-3 py-2 border border-transparent focus-within:border-emerald-500 transition">
+            <svg class="w-4 h-4 text-slate-400 mr-2 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/></svg>
+            <input id="searchInputDesktop" type="text" oninput="handleSearchInput(this.value)" placeholder="Cari catatan, kategori, nominal..." class="w-full bg-transparent text-xs sm:text-sm focus:outline-none" />
+            <button id="btnClearSearchDesktop" onclick="clearSearch()" class="hidden text-slate-400 hover:text-slate-600 ml-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <!-- Kanan: Tombol Aksi Cepat -->
+          <div class="flex items-center gap-1.5">
+            <button onclick="openTxModal('in')" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+              <span>+ Masuk</span>
+            </button>
+            <button onclick="openTxModal('out')" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
+              <span>- Keluar</span>
+            </button>
+
+            <!-- Tombol Icon Mobile -->
+            <button onclick="toggleMobileSearch()" class="sm:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300" title="Cari">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/></svg>
+            </button>
+            <button onclick="openModal('exportModal')" class="md:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300" title="Laporan">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            </button>
+            <button onclick="toggleDarkMode()" class="md:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300" title="Mode Terang/Gelap">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search Bar Khusus Mobile -->
+        <div id="mobileSearchBox" class="hidden sm:hidden px-4 pb-3">
+          <div class="flex items-center bg-slate-100 dark:bg-zinc-800 rounded-xl px-3 py-2">
+            <svg class="w-4 h-4 text-slate-400 mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/></svg>
+            <input id="searchInputMobile" type="text" oninput="handleSearchInput(this.value)" placeholder="Cari transaksi..." class="w-full bg-transparent text-sm focus:outline-none" />
+            <button onclick="clearSearch(); toggleMobileSearch()" class="text-xs text-slate-500 font-semibold ml-2">Tutup</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Banner Status Sinkronisasi -->
+      <div id="syncBanner" class="hidden bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 text-xs px-4 py-1.5 border-b border-emerald-200 dark:border-emerald-800">
+        <div class="max-w-5xl mx-auto flex items-center justify-between">
+          <span id="syncBannerText">Menyinkronkan data...</span>
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+        </div>
+      </div>
+
+      <!-- Container Utama -->
+      <div class="max-w-5xl w-full mx-auto px-4 pt-4 space-y-4 flex-1">
+
+        <!-- 3 Kartu KPI Ringkasan (Total Masuk | Total Keluar | Saldo) -->
+        <section class="grid grid-cols-3 gap-2.5 sm:gap-4">
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl p-3 sm:p-4 border border-slate-200/80 dark:border-zinc-800 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-zinc-400">Total Masuk</span>
+              <span class="hidden sm:inline-flex w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 items-center justify-center text-xs font-bold">&darr;</span>
+            </div>
+            <div id="kpiTotalIn" class="text-sm sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 truncate">0</div>
+          </div>
+
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl p-3 sm:p-4 border border-slate-200/80 dark:border-zinc-800 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-zinc-400">Total Keluar</span>
+              <span class="hidden sm:inline-flex w-6 h-6 rounded-lg bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 items-center justify-center text-xs font-bold">&uarr;</span>
+            </div>
+            <div id="kpiTotalOut" class="text-sm sm:text-xl font-extrabold text-rose-600 dark:text-rose-400 mt-1 truncate">0</div>
+          </div>
+
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl p-3 sm:p-4 border border-slate-200/80 dark:border-zinc-800 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-zinc-400">Saldo</span>
+              <span class="hidden sm:inline-flex w-6 h-6 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 items-center justify-center text-xs font-bold">=</span>
+            </div>
+            <div id="kpiBalance" class="text-sm sm:text-xl font-extrabold text-slate-900 dark:text-white mt-1 truncate">0</div>
+          </div>
+        </section>
+
+        <!-- Filter Periode & Navigasi Tanggal -->
+        <section id="periodControlBar" class="bg-white dark:bg-zinc-900 rounded-2xl p-2.5 border border-slate-200/80 dark:border-zinc-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-1 bg-slate-100 dark:bg-zinc-800 p-1 rounded-xl overflow-x-auto no-scrollbar">
+            <button data-period="all" onclick="setPeriod('all')" class="period-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Semua</button>
+            <button data-period="daily" onclick="setPeriod('daily')" class="period-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Harian</button>
+            <button data-period="weekly" onclick="setPeriod('weekly')" class="period-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Mingguan</button>
+            <button data-period="monthly" onclick="setPeriod('monthly')" class="period-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Bulanan</button>
+            <button data-period="yearly" onclick="setPeriod('yearly')" class="period-pill px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Tahunan</button>
+          </div>
+
+          <div class="flex items-center justify-between sm:justify-end gap-2 px-1">
+            <button id="btnPrevPeriod" onclick="shiftPeriod(-1)" class="p-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 invisible">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <span id="periodRangeLabel" class="text-xs font-bold text-slate-700 dark:text-zinc-300">Semua Periode</span>
+            <button id="btnNextPeriod" onclick="shiftPeriod(1)" class="p-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 invisible">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 1: DAFTAR MUTASI TRANSAKSI ==================== -->
+        <main id="viewTransactions" class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-sm overflow-hidden">
+          <div class="grid grid-cols-12 px-4 py-3 bg-slate-50 dark:bg-zinc-800/70 border-b border-slate-200 dark:border-zinc-800 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+            <div class="col-span-6 sm:col-span-6">Tanggal &amp; Catatan</div>
+            <div class="col-span-3 sm:col-span-2 text-right text-emerald-600 dark:text-emerald-400">Masuk</div>
+            <div class="col-span-3 sm:col-span-2 text-right text-rose-600 dark:text-rose-400">Keluar</div>
+            <div class="hidden sm:block sm:col-span-2 text-right">Saldo</div>
+          </div>
+
+          <div id="transactionListContainer" class="divide-y divide-slate-100 dark:divide-zinc-800"></div>
+        </main>
+
+        <!-- ==================== VIEW 2: KALENDER BULANAN ==================== -->
+        <section id="viewCalendar" class="hidden bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 dark:bg-zinc-800/70 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+            <button onclick="shiftCalendarMonth(-1)" class="p-1.5 rounded-lg bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <span id="calendarMonthLabel" class="text-xs sm:text-sm font-bold">01-Jul-2026 — 31-Jul-2026</span>
+            <button onclick="shiftCalendarMonth(1)" class="p-1.5 rounded-lg bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-100">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-7 bg-slate-100/70 dark:bg-zinc-800/40 border-b border-slate-200 dark:border-zinc-800 text-[11px] font-bold text-center py-2 text-slate-500">
+            <div class="text-rose-500">Min</div>
+            <div>Sen</div>
+            <div>Sel</div>
+            <div>Rab</div>
+            <div>Kam</div>
+            <div>Jum</div>
+            <div>Sab</div>
+          </div>
+
+          <div id="calendarGrid" class="grid grid-cols-7 border-l border-slate-100 dark:border-zinc-800"></div>
+
+          <div class="p-4 border-t border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900">
+            <div id="calendarSelectedDayTitle" class="text-xs font-bold text-slate-500 mb-2">Ketuk tanggal pada kalender untuk melihat rincian mutasi</div>
+            <div id="calendarSelectedDayList" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: RINGKASAN PER AKUN & HARIAN ==================== -->
+        <section id="viewSummary" class="hidden space-y-4">
+          <div class="bg-white dark:bg-zinc-900 p-1.5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 inline-flex gap-1">
+            <button id="tabSumAccounts" onclick="setSummarySubTab('accounts')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white dark:bg-emerald-600">Ringkasan per Akun</button>
+            <button id="tabSumDaily" onclick="setSummarySubTab('daily')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-zinc-400">Ikhtisar Harian</button>
+          </div>
+
+          <div id="summaryAccountsContent" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+          <div id="summaryDailyContent" class="hidden bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 overflow-hidden">
+            <div class="grid grid-cols-4 px-4 py-3 bg-slate-50 dark:bg-zinc-800/70 border-b border-slate-200 dark:border-zinc-800 text-xs font-bold text-slate-500">
+              <div>Tanggal</div>
+              <div class="text-right text-emerald-600">Masuk</div>
+              <div class="text-right text-rose-600">Keluar</div>
+              <div class="text-right">Selisih</div>
+            </div>
+            <div id="summaryDailyRows" class="divide-y divide-slate-100 dark:divide-zinc-800"></div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- ==================== FLOATING ACTION & BOTTOM NAV MOBILE ==================== -->
+    <div class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-zinc-900/95 backdrop-blur border-t border-slate-200 dark:border-zinc-800 px-3 pt-2 pb-2.5 shadow-lg">
+      <div class="grid grid-cols-2 gap-2 mb-2">
+        <button onclick="openTxModal('in')" class="py-2 rounded-xl bg-emerald-600 active:scale-[0.98] text-white font-bold text-xs shadow-sm">
+          + Masuk
+        </button>
+        <button onclick="openTxModal('out')" class="py-2 rounded-xl bg-rose-600 active:scale-[0.98] text-white font-bold text-xs shadow-sm">
+          - Keluar
+        </button>
+      </div>
+      <div class="grid grid-cols-4 text-[10px] font-semibold text-slate-500 dark:text-zinc-400 text-center">
+        <button onclick="switchView('transactions')" class="mobile-nav-btn py-1 text-emerald-600 dark:text-emerald-400" data-mnav="transactions">Mutasi</button>
+        <button onclick="switchView('calendar')" class="mobile-nav-btn py-1" data-mnav="calendar">Kalender</button>
+        <button onclick="switchView('summary')" class="mobile-nav-btn py-1" data-mnav="summary">Ringkasan</button>
+        <button onclick="openAccountModal()" class="py-1">Akun</button>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: INPUT / EDIT TRANSAKSI ==================== -->
+    <div id="txModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white dark:bg-zinc-900 w-full max-w-md rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 shadow-2xl border border-slate-200 dark:border-zinc-800 animate-modal max-h-[94vh] overflow-y-auto">
+        <form id="txForm" onsubmit="submitTransaction(event)" class="space-y-3.5">
+          <input type="hidden" id="txId" />
+          <input type="hidden" id="txDirection" value="in" />
+          <input type="hidden" id="txExistingBuktiUrl" />
+
+          <!-- Baris 1: Toggle Pill Masuk / Keluar + Tombol Tutup -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button type="button" id="pillDirIn" onclick="setTxDirection('in')" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow-xs">
+                Masuk
+              </button>
+              <button type="button" id="pillDirOut" onclick="setTxDirection('out')" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300">
+                Keluar
+              </button>
+            </div>
+
+            <button type="button" onclick="closeModal('txModal')" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <!-- Baris 2: Pemilih Tanggal (< 05-Des-2026 > [Kalender]) & Waktu ([Jam]) -->
+          <div class="grid grid-cols-12 gap-2">
+            <div class="col-span-7 flex items-center justify-between px-2.5 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950">
+              <button type="button" onclick="shiftModalDate(-1)" class="p-1 text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              </button>
+              <span id="modalDateDisplay" onclick="triggerNativePicker('txDate')" class="text-xs sm:text-sm font-semibold cursor-pointer select-none">05-Des-2026</span>
+              <button type="button" onclick="shiftModalDate(1)" class="p-1 text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button type="button" onclick="triggerNativePicker('txDate')" class="p-1 text-emerald-600 dark:text-emerald-400" title="Pilih Tanggal">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              </button>
+              <input id="txDate" type="date" onchange="syncModalDateDisplay()" required class="sr-only" />
+            </div>
+
+            <div onclick="triggerNativePicker('txTime')" class="col-span-5 flex items-center justify-between px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 cursor-pointer">
+              <span id="modalTimeDisplay" class="text-xs sm:text-sm font-semibold leading-tight">08:29<br class="sm:hidden"/> PM</span>
+              <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <input id="txTime" type="time" onchange="syncModalTimeDisplay()" required class="sr-only" />
+            </div>
+          </div>
+
+          <!-- Baris 3: Kotak Nominal dengan Floating Label (Masuk / Keluar) & Ikon Kalkulator -->
+          <div class="relative pt-1">
+            <label id="txAmountFloatingLabel" class="absolute -top-1.5 left-3 px-1.5 bg-white dark:bg-zinc-900 text-xs font-bold text-emerald-600 dark:text-emerald-400 z-10">
+              Masuk
+            </label>
+            <div id="txAmountBox" class="flex items-center rounded-xl border-2 border-emerald-500/80 bg-white dark:bg-zinc-950 px-3.5 py-2.5 transition">
+              <input id="txAmount" type="number" step="any" min="1" required placeholder="0" class="w-full bg-transparent text-xl font-extrabold focus:outline-none" />
+              <button type="button" onclick="toggleCalcPad()" class="p-1.5 rounded-lg text-emerald-600 dark:text-emerald-400 hover:bg-slate-100 dark:hover:bg-zinc-800 shrink-0" title="Kalkulator">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="4" y="2" width="16" height="20" rx="2" />
+                  <line x1="8" y1="6" x2="16" y2="6" />
+                  <line x1="8" y1="11" x2="10" y2="11" />
+                  <line x1="14" y1="11" x2="16" y2="11" />
+                  <line x1="8" y1="15" x2="10" y2="15" />
+                  <line x1="14" y1="15" x2="16" y2="15" />
+                  <line x1="8" y1="19" x2="16" y2="19" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Kalkulator Mini Inline -->
+            <div id="miniCalcPad" class="hidden mt-2 p-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 space-y-2">
+              <div class="flex items-center justify-between bg-white dark:bg-zinc-900 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700">
+                <span id="calcExprDisplay" class="text-sm font-mono font-bold truncate">0</span>
+                <button type="button" onclick="applyCalcToAmount()" class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 text-white">Pakai</button>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 text-sm font-bold">
+                <button type="button" onclick="calcPress('7')" class="py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50">7</button>
+                <button type="button" onclick="calcPress('8')" class="py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50">8</button>
+                <button type="button" onclick="calcPress('9')" class="py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50">9</button>
+                <button type="button" onclick="calcPress('/')" class="py-2 rounded-lg bg-slate-200 dark:bg-zinc-700">&divide;</button>
+                <button type="button" onclick="calcPress('4')" class="py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50">4</button>
+                <button type="button" onclick="calcPress('5')" class="py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50">5</button>
+                <button type="button" onclick="calcPress('6')" class="py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50">6</button>
+                <button type="button" onclick="calcPress('*')" class="py-2 rounded-lg bg-slate-200 dark:bg-zinc-700">&times;</button>
+                <button type="button" onclick="calcPress('1')" class="py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50">1</button>
+                <button type="button" onclick="calcPress('2')" class="py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50">2</button>
+                <button type="button" onclick="calcPress('3')" class="py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50">3</button>
+                <button type="button" onclick="calcPress('-')" class="py-2 rounded-lg bg-slate-200 dark:bg-zinc-700">-</button>
+                <button type="button" onclick="calcClear()" class="py-2 rounded-lg bg-rose-100 text-rose-600">C</button>
+                <button type="button" onclick="calcPress('0')" class="py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-slate-50">0</button>
+                <button type="button" onclick="calcEval()" class="py-2 rounded-lg bg-emerald-600 text-white">=</button>
+                <button type="button" onclick="calcPress('+')" class="py-2 rounded-lg bg-slate-200 dark:bg-zinc-700">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Baris 4: Kotak Catatan + Ikon Mikrofon -->
+          <div class="flex items-center rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3.5 py-2.5 focus-within:border-emerald-500">
+            <input id="txDesc" type="text" required placeholder="Catatan" class="w-full bg-transparent text-sm focus:outline-none" />
+            <button type="button" id="btnVoiceNote" onclick="startVoiceInput()" class="p-1 text-emerald-600 dark:text-emerald-400 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-lg shrink-0" title="Input Suara">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Baris 5: Pilihan Akun & Kategori yang Ringkas -->
+          <div class="grid grid-cols-2 gap-2">
+            <input id="txAccount" list="accountDatalist" type="text" required placeholder="Akun" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 focus:outline-none focus:border-emerald-500" />
+            <datalist id="accountDatalist"></datalist>
+
+            <input id="txCategory" list="categoryDatalist" type="text" placeholder="Kategori / Kelompok" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 focus:outline-none focus:border-emerald-500" />
+            <datalist id="categoryDatalist"></datalist>
+          </div>
+
+          <!-- Baris 6: Dua Tombol Bawah (Tambahkan bukti & Tambahkan Barang) -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="document.getElementById('txFileInput').click()" class="flex items-center justify-between px-3 py-2.5 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:bg-slate-50 dark:hover:bg-zinc-900 text-left transition">
+              <span id="buktiBtnLabel" class="text-xs font-medium text-slate-600 dark:text-zinc-300 leading-tight">Tambahkan<br/>bukti</span>
+              <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+            </button>
+            <input id="txFileInput" type="file" accept="image/*,.pdf" onchange="handleBuktiSelected(this)" class="hidden" />
+
+            <button type="button" onclick="toggleItemsDrawer()" class="flex items-center justify-between px-3 py-2.5 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:bg-slate-50 dark:hover:bg-zinc-900 text-left transition">
+              <span class="text-xs font-medium text-slate-600 dark:text-zinc-300 leading-tight">Tambahkan<br/>Barang</span>
+              <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Pratinjau Bukti Terpilih / Tautan Google Drive -->
+          <div id="buktiPreviewBox" class="hidden flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <img id="buktiThumb" class="hidden w-8 h-8 rounded object-cover border border-emerald-300" />
+              <span id="buktiFileName" class="truncate font-medium text-emerald-800 dark:text-emerald-200">Bukti terlampir</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <a id="buktiDriveLink" href="#" target="_blank" class="hidden underline font-bold text-emerald-700 dark:text-emerald-300">Lihat</a>
+              <button type="button" onclick="clearSelectedBukti()" class="text-rose-500 font-bold">Hapus</button>
+            </div>
+          </div>
+
+          <!-- Panel Rincian Barang -->
+          <div id="itemsDrawer" class="hidden p-3 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700 dark:text-zinc-200">Daftar Barang</span>
+              <button type="button" onclick="addItemRow()" class="text-xs font-bold text-emerald-600 dark:text-emerald-400">+ Baris</button>
+            </div>
+            <div id="itemRowsContainer" class="space-y-1.5"></div>
+          </div>
+
+          <!-- Tombol Simpan & Hapus -->
+          <div class="pt-1 flex items-center gap-2">
+            <button id="btnDeleteTx" type="button" onclick="deleteCurrentTransaction()" class="hidden px-4 py-2.5 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 font-bold text-xs">
+              Hapus
+            </button>
+            <button type="submit" id="btnSubmitTx" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">
+              Simpan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: KELOLA AKUN ==================== -->
+    <div id="accountModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-zinc-900 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 dark:border-zinc-800 overflow-hidden animate-modal">
+        <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 dark:border-zinc-800">
+          <span class="font-extrabold text-sm">Pilih atau Tambah Akun</span>
+          <div class="flex items-center gap-2">
+            <button id="btnToggleEditAccount" onclick="toggleEditAccountMode()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-xs font-bold">Edit</button>
+            <button onclick="closeModal('accountModal')" class="text-slate-400 hover:text-slate-600">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3 border-b border-slate-100 dark:border-zinc-800">
+          <input id="accountSearchInput" type="text" oninput="renderAccountList()" placeholder="Cari nama akun..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div id="accountModalList" class="max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800"></div>
+
+        <div class="p-3 bg-slate-50 dark:bg-zinc-950 border-t border-slate-100 dark:border-zinc-800">
+          <div id="newAccountInputRow" class="hidden mb-2 flex gap-2">
+            <input id="newAccountNameInput" type="text" placeholder="Nama akun baru..." class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus:outline-none" />
+            <button onclick="saveNewAccount()" class="px-3.5 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl">Buat</button>
+          </div>
+          <button id="btnShowAddAccount" onclick="showNewAccountInput()" class="w-full py-2.5 bg-slate-900 dark:bg-emerald-600 text-white font-bold text-xs rounded-xl">
+            + Tambah Akun Baru
           </button>
         </div>
       </div>
+    </div>
 
-      <div class="p-3 border-b border-slate-100 dark:border-zinc-800">
-        <input id="accountSearchInput" type="text" oninput="renderAccountList()" placeholder="Cari nama akun..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:border-emerald-500" />
-      </div>
-
-      <div id="accountModalList" class="max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800"></div>
-
-      <div class="p-3 bg-slate-50 dark:bg-zinc-950 border-t border-slate-100 dark:border-zinc-800">
-        <div id="newAccountInputRow" class="hidden mb-2 flex gap-2">
-          <input id="newAccountNameInput" type="text" placeholder="Nama akun baru..." class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus:outline-none" />
-          <button onclick="saveNewAccount()" class="px-3.5 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl">Buat</button>
+    <!-- ==================== MODAL: EKSPOR LAPORAN ==================== -->
+    <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+      <div class="bg-white dark:bg-zinc-900 w-full max-w-sm rounded-2xl p-4 shadow-2xl border border-slate-200 dark:border-zinc-800 animate-modal space-y-2">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
+          <h3 class="font-extrabold text-sm">Unduh Laporan</h3>
+          <button onclick="closeModal('exportModal')" class="text-slate-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
         </div>
-        <button id="btnShowAddAccount" onclick="showNewAccountInput()" class="w-full py-2.5 bg-slate-900 dark:bg-emerald-600 text-white font-bold text-xs rounded-xl">
-          + Tambah Akun Baru
+        <button onclick="exportToPDF()" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-left">
+          <span class="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-600 font-extrabold text-xs flex items-center justify-center">PDF</span>
+          <div>
+            <div class="text-sm font-bold">Dokumen PDF</div>
+            <div class="text-xs text-slate-500">Laporan Masuk, Keluar &amp; Saldo</div>
+          </div>
+        </button>
+        <button onclick="exportToExcel()" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-left">
+          <span class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 font-extrabold text-xs flex items-center justify-center">XLSX</span>
+          <div>
+            <div class="text-sm font-bold">Spreadsheet Excel</div>
+            <div class="text-xs text-slate-500">Data lengkap siap olah (.xlsx)</div>
+          </div>
         </button>
       </div>
     </div>
-  </div>
 
-  <!-- ==================== MODAL: EKSPOR LAPORAN ==================== -->
-  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
-    <div class="bg-white dark:bg-zinc-900 w-full max-w-sm rounded-2xl p-4 shadow-2xl border border-slate-200 dark:border-zinc-800 animate-modal space-y-2">
-      <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
-        <h3 class="font-extrabold text-sm">Unduh Laporan</h3>
-        <button onclick="closeModal('exportModal')" class="text-slate-400">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <button onclick="exportToPDF()" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-left">
-        <span class="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-600 font-extrabold text-xs flex items-center justify-center">PDF</span>
-        <div>
-          <div class="text-sm font-bold">Dokumen PDF</div>
-          <div class="text-xs text-slate-500">Laporan Masuk, Keluar &amp; Saldo</div>
-        </div>
-      </button>
-      <button onclick="exportToExcel()" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 text-left">
-        <span class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 font-extrabold text-xs flex items-center justify-center">XLSX</span>
-        <div>
-          <div class="text-sm font-bold">Spreadsheet Excel</div>
-          <div class="text-xs text-slate-500">Data lengkap siap olah (.xlsx)</div>
-        </div>
-      </button>
-    </div>
   </div>
 
   <script>
-    /**
-     * KONEKSI PERMANEN GOOGLE APPS SCRIPT & CACHE 1 TAHUN (365 HARI)
-     */
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbx7FBpy2Xvw-mbhcYQY6uj_yPaTfHrOKSyjLrY_KOSrIUqfHypoo5lfvA32aDagS-k/exec';
+    const DEVICE_UNLOCK_KEY = 'aruskas_device_unlocked_v1';
+    const PASS_TOKEN = 'aGFraW0uOTI=';
     const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
     const CACHE_KEY = 'aruskas_cache_365d_v1';
     const THEME_KEY = 'aruskas_theme_pref';
@@ -460,11 +613,13 @@
       editAccountMode: false,
       cacheVersion: null,
       cacheExpiresAt: null,
+      pendingFileData: null,
+      calcExpr: '',
+      initialized: false,
       data: {
         accounts: ['Kas Utama', 'Rekening Bank', 'Operasional', 'Tabungan'],
         categories: ['Gaji', 'Operasional', 'Konsumsi', 'Transportasi', 'Tagihan', 'Umum'],
         types: ['Masuk', 'Keluar'],
-        customGroupKeys: [],
         transactions: []
       }
     };
@@ -474,10 +629,66 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       initTheme();
+      if (isDeviceUnlocked()) {
+        bootApp();
+      } else {
+        const inp = document.getElementById('devicePasswordInput');
+        if (inp) inp.focus();
+      }
+    });
+
+    // ==================== KUNCI SANDI SEKALI PER PERANGKAT ====================
+    function isDeviceUnlocked() {
+      try {
+        return localStorage.getItem(DEVICE_UNLOCK_KEY) === 'true';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function handleUnlockSubmit(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById('devicePasswordInput');
+      const errEl = document.getElementById('lockErrorMsg');
+      const cardEl = document.getElementById('lockCard');
+      const val = inputEl.value;
+
+      let encoded = '';
+      try { encoded = btoa(val); } catch (err) { encoded = ''; }
+
+      if (encoded === PASS_TOKEN) {
+        try {
+          localStorage.setItem(DEVICE_UNLOCK_KEY, 'true');
+        } catch (err) {}
+        document.documentElement.setAttribute('data-unlocked', 'true');
+        errEl.classList.add('hidden');
+        bootApp();
+      } else {
+        errEl.classList.remove('hidden');
+        cardEl.classList.remove('animate-shake');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('animate-shake');
+        inputEl.select();
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const inp = document.getElementById('devicePasswordInput');
+      const showIcon = document.getElementById('eyeIconShow');
+      const hideIcon = document.getElementById('eyeIconHide');
+      const isHidden = inp.type === 'password';
+      inp.type = isHidden ? 'text' : 'password';
+      showIcon.classList.toggle('hidden', isHidden);
+      hideIcon.classList.toggle('hidden', !isHidden);
+    }
+
+    function bootApp() {
+      if (state.initialized) return;
+      state.initialized = true;
       loadFromOneYearCache();
       renderAll();
       syncWithServerVersionCheck();
-    });
+    }
 
     function initTheme() {
       const saved = localStorage.getItem(THEME_KEY) || 'light';
@@ -494,7 +705,7 @@
       if (badge) badge.textContent = isDark ? 'Gelap' : 'Terang';
     }
 
-    // ==================== CACHE 1 TAHUN OTOMATIS ====================
+    // ==================== CACHE 1 TAHUN ====================
     function loadFromOneYearCache() {
       try {
         const raw = localStorage.getItem(CACHE_KEY);
@@ -518,7 +729,6 @@
     }
 
     function saveToOneYearCache(newData, newVersion) {
-      // Hapus cache lama agar tidak berlaku lagi, lalu simpan cache baru 365 hari
       localStorage.removeItem(CACHE_KEY);
       const now = Date.now();
       const expiresAt = now + ONE_YEAR_MS;
@@ -543,7 +753,7 @@
           const resVer = await fetch(`${GAS_URL}?action=version`);
           const jsonVer = await resVer.json();
           if (jsonVer.status === 'ok' && jsonVer.version === state.cacheVersion) {
-            return; // Cache lokal 1 tahun masih sinkron & valid
+            return;
           }
         }
 
@@ -578,6 +788,15 @@
 
     function toIsoDate(dt) {
       return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatTime12(hhmm) {
+      if (!hhmm) return '12:00 PM';
+      const [hStr, mStr] = hhmm.split(':');
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${String(h).padStart(2, '0')}:${mStr || '00'} ${ampm}`;
     }
 
     // ==================== FILTER & SALDO BERJALAN ====================
@@ -628,8 +847,7 @@
         if (bounds.start && t.tanggal < bounds.start) return false;
         if (bounds.end && t.tanggal > bounds.end) return false;
         if (q) {
-          const extraStr = t.extra ? Object.entries(t.extra).map(([k, v]) => `${k} ${v}`).join(' ') : '';
-          const hay = `${t.keterangan} ${t.kategori} ${t.jenis} ${extraStr} ${t.masuk} ${t.keluar}`.toLowerCase();
+          const hay = `${t.keterangan} ${t.kategori} ${t.jenis} ${t.masuk} ${t.keluar}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -731,8 +949,8 @@
 
         groups[dateKey].forEach(tx => {
           const isIn = (Number(tx.masuk) || 0) > 0;
-          const extraBadges = tx.extra
-            ? Object.entries(tx.extra).map(([k, v]) => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">${escapeHtml(k)}: ${escapeHtml(v)}</span>`).join('')
+          const buktiIcon = tx.buktiUrl
+            ? `<a href="${escapeAttr(tx.buktiUrl)}" target="_blank" onclick="event.stopPropagation()" class="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold" title="Lihat Bukti">📎 Bukti</a>`
             : '';
 
           html += `
@@ -742,7 +960,7 @@
                 <div class="flex flex-wrap items-center gap-1.5 mt-1">
                   <span class="text-[11px] text-slate-400">${escapeHtml(tx.waktu)}</span>
                   <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 font-medium">${escapeHtml(tx.kategori)}</span>
-                  ${extraBadges}
+                  ${buktiIcon}
                 </div>
               </div>
               <div class="col-span-3 sm:col-span-2 text-right font-bold text-xs sm:text-sm text-emerald-600 dark:text-emerald-400">
@@ -974,25 +1192,212 @@
       renderAll();
     }
 
+    // ==================== KONTROL FORM TRANSAKSI ====================
+    function setTxDirection(dir) {
+      document.getElementById('txDirection').value = dir;
+      const isIn = dir === 'in';
+
+      const pillIn = document.getElementById('pillDirIn');
+      const pillOut = document.getElementById('pillDirOut');
+      const floatLbl = document.getElementById('txAmountFloatingLabel');
+      const amountBox = document.getElementById('txAmountBox');
+      const submitBtn = document.getElementById('btnSubmitTx');
+
+      if (isIn) {
+        pillIn.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition bg-emerald-600 text-white shadow-xs';
+        pillOut.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300';
+        floatLbl.textContent = 'Masuk';
+        floatLbl.className = 'absolute -top-1.5 left-3 px-1.5 bg-white dark:bg-zinc-900 text-xs font-bold text-emerald-600 dark:text-emerald-400 z-10';
+        amountBox.className = 'flex items-center rounded-xl border-2 border-emerald-500/80 bg-white dark:bg-zinc-950 px-3.5 py-2.5 transition';
+        submitBtn.className = 'flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition';
+      } else {
+        pillOut.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition bg-rose-600 text-white shadow-xs';
+        pillIn.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300';
+        floatLbl.textContent = 'Keluar';
+        floatLbl.className = 'absolute -top-1.5 left-3 px-1.5 bg-white dark:bg-zinc-900 text-xs font-bold text-rose-600 dark:text-rose-400 z-10';
+        amountBox.className = 'flex items-center rounded-xl border-2 border-rose-500/80 bg-white dark:bg-zinc-950 px-3.5 py-2.5 transition';
+        submitBtn.className = 'flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow transition';
+      }
+    }
+
+    function triggerNativePicker(inputId) {
+      const el = document.getElementById(inputId);
+      if (el && el.showPicker) {
+        el.showPicker();
+      } else if (el) {
+        el.focus();
+        el.click();
+      }
+    }
+
+    function shiftModalDate(deltaDays) {
+      const inp = document.getElementById('txDate');
+      const [y, m, d] = (inp.value || toIsoDate(new Date())).split('-').map(Number);
+      const dt = new Date(y, m - 1, d + deltaDays);
+      inp.value = toIsoDate(dt);
+      syncModalDateDisplay();
+    }
+
+    function syncModalDateDisplay() {
+      const val = document.getElementById('txDate').value;
+      if (!val) return;
+      const [y, m, d] = val.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      document.getElementById('modalDateDisplay').textContent = formatDateShortID(dt);
+    }
+
+    function syncModalTimeDisplay() {
+      const val = document.getElementById('txTime').value;
+      document.getElementById('modalTimeDisplay').innerHTML = formatTime12(val);
+    }
+
+    // Kalkulator Mini
+    function toggleCalcPad() {
+      const pad = document.getElementById('miniCalcPad');
+      pad.classList.toggle('hidden');
+      if (!pad.classList.contains('hidden')) {
+        state.calcExpr = document.getElementById('txAmount').value || '';
+        document.getElementById('calcExprDisplay').textContent = state.calcExpr || '0';
+      }
+    }
+    function calcPress(ch) {
+      state.calcExpr += ch;
+      document.getElementById('calcExprDisplay').textContent = state.calcExpr;
+    }
+    function calcClear() {
+      state.calcExpr = '';
+      document.getElementById('calcExprDisplay').textContent = '0';
+    }
+    function calcEval() {
+      try {
+        const sanitized = state.calcExpr.replace(/[^0-9+\-*/.]/g, '');
+        if (!sanitized) return;
+        const result = Function('"use strict";return (' + sanitized + ')')();
+        if (isFinite(result)) {
+          state.calcExpr = String(Math.round(result * 100) / 100);
+          document.getElementById('calcExprDisplay').textContent = state.calcExpr;
+          document.getElementById('txAmount').value = state.calcExpr;
+        }
+      } catch (e) {}
+    }
+    function applyCalcToAmount() {
+      calcEval();
+      document.getElementById('miniCalcPad').classList.add('hidden');
+    }
+
+    // Input Suara (Web Speech API)
+    function startVoiceInput() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        document.getElementById('txDesc').focus();
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = 'id-ID';
+      const btn = document.getElementById('btnVoiceNote');
+      btn.classList.add('text-rose-500', 'animate-pulse');
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        const descInput = document.getElementById('txDesc');
+        descInput.value = descInput.value ? `${descInput.value} ${transcript}` : transcript;
+      };
+      rec.onend = () => btn.classList.remove('text-rose-500', 'animate-pulse');
+      rec.start();
+    }
+
+    // Bukti Transaksi (Foto / File ke Google Drive)
+    function handleBuktiSelected(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = reader.result.split(',')[1];
+        state.pendingFileData = {
+          base64,
+          mimeType: file.type || 'image/jpeg',
+          fileName: file.name
+        };
+        document.getElementById('buktiPreviewBox').classList.remove('hidden');
+        document.getElementById('buktiFileName').textContent = file.name;
+        document.getElementById('buktiDriveLink').classList.add('hidden');
+        const thumb = document.getElementById('buktiThumb');
+        if (file.type.startsWith('image/')) {
+          thumb.src = reader.result;
+          thumb.classList.remove('hidden');
+        } else {
+          thumb.classList.add('hidden');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearSelectedBukti() {
+      state.pendingFileData = null;
+      document.getElementById('txFileInput').value = '';
+      document.getElementById('txExistingBuktiUrl').value = '';
+      document.getElementById('buktiPreviewBox').classList.add('hidden');
+    }
+
+    // Rincian Barang
+    function toggleItemsDrawer() {
+      const drawer = document.getElementById('itemsDrawer');
+      drawer.classList.toggle('hidden');
+      if (!drawer.classList.contains('hidden') && document.getElementById('itemRowsContainer').children.length === 0) {
+        addItemRow();
+      }
+    }
+
+    function addItemRow() {
+      const container = document.getElementById('itemRowsContainer');
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-12 gap-1.5 items-center';
+      row.innerHTML = `
+        <input type="text" placeholder="Nama barang" oninput="recalcItemsTotal()" class="item-name col-span-6 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus:outline-none" />
+        <input type="number" placeholder="Harga" min="0" oninput="recalcItemsTotal()" class="item-price col-span-5 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus:outline-none" />
+        <button type="button" onclick="this.parentElement.remove(); recalcItemsTotal()" class="col-span-1 text-center text-rose-500 font-bold text-xs">&times;</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function recalcItemsTotal() {
+      let sum = 0;
+      const names = [];
+      document.querySelectorAll('#itemRowsContainer > div').forEach(r => {
+        const n = r.querySelector('.item-name').value.trim();
+        const p = Number(r.querySelector('.item-price').value) || 0;
+        if (p > 0) sum += p;
+        if (n) names.push(n);
+      });
+      if (sum > 0) {
+        document.getElementById('txAmount').value = sum;
+      }
+      if (names.length > 0 && !document.getElementById('txDesc').value.trim()) {
+        document.getElementById('txDesc').value = names.join(', ');
+      }
+    }
+
     // ==================== CRUD TRANSAKSI ====================
     function openTxModal(direction) {
       document.getElementById('txForm').reset();
       document.getElementById('txId').value = '';
-      document.getElementById('txDirection').value = direction;
+      document.getElementById('txExistingBuktiUrl').value = '';
+      state.pendingFileData = null;
 
-      const isIn = direction === 'in';
-      const titleEl = document.getElementById('txModalTitle');
-      titleEl.textContent = isIn ? 'Catat Transaksi Masuk' : 'Catat Transaksi Keluar';
-      titleEl.className = `font-extrabold text-base ${isIn ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+      document.getElementById('miniCalcPad').classList.add('hidden');
+      document.getElementById('buktiPreviewBox').classList.add('hidden');
+      document.getElementById('itemsDrawer').classList.add('hidden');
+      document.getElementById('itemRowsContainer').innerHTML = '';
 
-      document.getElementById('txType').value = isIn ? 'Masuk' : 'Keluar';
+      setTxDirection(direction);
       document.getElementById('txAccount').value = state.currentAccount;
 
       const now = new Date();
       document.getElementById('txDate').value = toIsoDate(now);
       document.getElementById('txTime').value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      document.getElementById('btnDeleteTx').classList.add('hidden');
+      syncModalDateDisplay();
+      syncModalTimeDisplay();
 
+      document.getElementById('btnDeleteTx').classList.add('hidden');
       openModal('txModal');
       setTimeout(() => document.getElementById('txAmount').focus(), 80);
     }
@@ -1003,23 +1408,33 @@
 
       const isIn = (Number(tx.masuk) || 0) > 0;
       document.getElementById('txId').value = tx.id;
-      document.getElementById('txDirection').value = isIn ? 'in' : 'out';
+      state.pendingFileData = null;
+      document.getElementById('miniCalcPad').classList.add('hidden');
+      document.getElementById('itemsDrawer').classList.add('hidden');
+      document.getElementById('itemRowsContainer').innerHTML = '';
 
-      const titleEl = document.getElementById('txModalTitle');
-      titleEl.textContent = isIn ? 'Edit Transaksi Masuk' : 'Edit Transaksi Keluar';
-      titleEl.className = `font-extrabold text-base ${isIn ? 'text-emerald-600' : 'text-rose-600'}`;
-
+      setTxDirection(isIn ? 'in' : 'out');
       document.getElementById('txAmount').value = isIn ? tx.masuk : tx.keluar;
       document.getElementById('txDesc').value = tx.keterangan;
       document.getElementById('txCategory').value = tx.kategori || 'Umum';
-      document.getElementById('txType').value = tx.jenis || (isIn ? 'Masuk' : 'Keluar');
       document.getElementById('txAccount').value = tx.akun;
       document.getElementById('txDate').value = tx.tanggal;
       document.getElementById('txTime').value = tx.waktu || '12:00';
+      syncModalDateDisplay();
+      syncModalTimeDisplay();
 
-      const extraEntries = tx.extra ? Object.entries(tx.extra) : [];
-      document.getElementById('txGroupKey').value = extraEntries.length > 0 ? extraEntries[0][0] : '';
-      document.getElementById('txGroupVal').value = extraEntries.length > 0 ? extraEntries[0][1] : '';
+      const existingUrl = tx.buktiUrl || '';
+      document.getElementById('txExistingBuktiUrl').value = existingUrl;
+      if (existingUrl) {
+        document.getElementById('buktiPreviewBox').classList.remove('hidden');
+        document.getElementById('buktiThumb').classList.add('hidden');
+        document.getElementById('buktiFileName').textContent = 'Bukti tersimpan di Drive';
+        const link = document.getElementById('buktiDriveLink');
+        link.href = existingUrl;
+        link.classList.remove('hidden');
+      } else {
+        document.getElementById('buktiPreviewBox').classList.add('hidden');
+      }
 
       document.getElementById('btnDeleteTx').classList.remove('hidden');
       openModal('txModal');
@@ -1032,16 +1447,21 @@
       const amount = Number(document.getElementById('txAmount').value) || 0;
       const desc = document.getElementById('txDesc').value.trim();
       const category = document.getElementById('txCategory').value.trim() || 'Umum';
-      const type = document.getElementById('txType').value.trim() || (dir === 'in' ? 'Masuk' : 'Keluar');
+      const type = dir === 'in' ? 'Masuk' : 'Keluar';
       const account = document.getElementById('txAccount').value.trim() || state.currentAccount;
       const date = document.getElementById('txDate').value;
       const time = document.getElementById('txTime').value;
+      const existingBuktiUrl = document.getElementById('txExistingBuktiUrl').value;
 
-      const groupKey = document.getElementById('txGroupKey').value.trim();
-      const groupVal = document.getElementById('txGroupVal').value.trim();
-      const extra = {};
-      if (groupKey && groupVal) {
-        extra[groupKey] = groupVal;
+      let finalDesc = desc;
+      const itemParts = [];
+      document.querySelectorAll('#itemRowsContainer > div').forEach(r => {
+        const n = r.querySelector('.item-name').value.trim();
+        const p = Number(r.querySelector('.item-price').value) || 0;
+        if (n && p > 0) itemParts.push(`${n} (${formatNum(p)})`);
+      });
+      if (itemParts.length > 0 && !finalDesc.includes('[')) {
+        finalDesc = `${finalDesc} [${itemParts.join(', ')}]`;
       }
 
       const txObj = {
@@ -1051,31 +1471,29 @@
         akun: account,
         jenis: type,
         kategori: category,
-        keterangan: desc,
+        keterangan: finalDesc,
         masuk: dir === 'in' ? amount : 0,
         keluar: dir === 'out' ? amount : 0,
-        extra
+        buktiUrl: existingBuktiUrl,
+        fileData: state.pendingFileData
       };
 
-      // Update optimistik lokal & hanguskan cache lama
       const updated = JSON.parse(JSON.stringify(state.data));
       if (!updated.accounts.includes(account)) updated.accounts.push(account);
       if (!updated.categories.includes(category)) updated.categories.push(category);
-      if (!updated.types.includes(type)) updated.types.push(type);
-      if (groupKey && updated.customGroupKeys && !updated.customGroupKeys.includes(groupKey)) {
-        updated.customGroupKeys.push(groupKey);
-      }
 
       const idx = updated.transactions.findIndex(t => t.id === id);
-      if (idx !== -1) updated.transactions[idx] = txObj;
-      else updated.transactions.push(txObj);
+      const localCopy = { ...txObj };
+      delete localCopy.fileData;
+      if (idx !== -1) updated.transactions[idx] = localCopy;
+      else updated.transactions.push(localCopy);
 
       state.currentAccount = account;
       saveToOneYearCache(updated, 'pending_' + Date.now());
       closeModal('txModal');
       renderAll();
 
-      showSyncBanner('Menyimpan transaksi...');
+      showSyncBanner(state.pendingFileData ? 'Mengunggah bukti & menyimpan transaksi...' : 'Menyimpan transaksi...');
       try {
         const res = await fetch(GAS_URL, {
           method: 'POST',
@@ -1088,8 +1506,9 @@
           renderAll();
         }
       } catch (err) {
-        console.error('Gagal sync ke GAS:', err);
+        console.error('Gagal sync:', err);
       } finally {
+        state.pendingFileData = null;
         hideSyncBanner();
       }
     }
@@ -1275,11 +1694,11 @@
         'Akun': r.akun,
         'Jenis': r.jenis,
         'Kategori': r.kategori,
-        'Keterangan': r.keterangan,
+        'Catatan': r.keterangan,
         'Masuk': Number(r.masuk) || 0,
         'Keluar': Number(r.keluar) || 0,
         'Saldo': Number(r.runningBalance) || 0,
-        ...(r.extra || {})
+        'Bukti': r.buktiUrl || ''
       }));
 
       const wb = XLSX.utils.book_new();
@@ -1314,7 +1733,7 @@
 
       doc.autoTable({
         startY: 27,
-        head: [['Tanggal', 'Keterangan', 'Masuk', 'Keluar', 'Saldo']],
+        head: [['Tanggal', 'Catatan', 'Masuk', 'Keluar', 'Saldo']],
         body,
         foot: [['', 'TOTAL', formatNum(totalIn), formatNum(totalOut), formatNum(totalIn - totalOut)]],
         styles: { fontSize: 8.5 },
@@ -1330,12 +1749,8 @@
     function updateDatalists() {
       document.getElementById('categoryDatalist').innerHTML =
         (state.data.categories || []).map(c => `<option value="${escapeAttr(c)}">`).join('');
-      document.getElementById('typeDatalist').innerHTML =
-        (state.data.types || []).map(t => `<option value="${escapeAttr(t)}">`).join('');
       document.getElementById('accountDatalist').innerHTML =
         (state.data.accounts || []).map(a => `<option value="${escapeAttr(a)}">`).join('');
-      document.getElementById('groupKeyDatalist').innerHTML =
-        (state.data.customGroupKeys || []).map(g => `<option value="${escapeAttr(g)}">`).join('');
     }
 
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
