@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ArusKas — Pencatatan Keuangan</title>
+  <link rel="icon" href="https://ibb.co.com/gcH5Bpr" />
   <script>
     (function () {
       try {
@@ -68,8 +69,9 @@
   <div id="lockScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-100 dark:bg-zinc-950">
     <div id="lockCard" class="w-full max-w-sm bg-white dark:bg-zinc-900 rounded-3xl p-6 sm:p-7 shadow-xl border border-slate-200/80 dark:border-zinc-800 animate-modal">
       <div class="flex flex-col items-center text-center mb-6">
-        <div class="w-12 h-12 rounded-2xl bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-2xl shadow-lg shadow-emerald-500/25 mb-3">
-          A
+        <div class="w-12 h-12 rounded-2xl bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-2xl shadow-lg shadow-emerald-500/25 mb-3 overflow-hidden">
+          <img src="https://ibb.co.com/gcH5Bpr" alt="Logo ArusKas" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <span class="hidden">A</span>
         </div>
         <h1 class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">ArusKas</h1>
         <p class="text-xs text-slate-500 dark:text-zinc-400 mt-1">Masukkan sandi untuk membuka aplikasi di perangkat ini</p>
@@ -106,8 +108,9 @@
     <!-- ==================== SIDEBAR DESKTOP ==================== -->
     <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-slate-900 dark:bg-zinc-900 text-slate-100 border-r border-slate-800 dark:border-zinc-800 z-30">
       <div class="px-5 py-5 flex items-center gap-3 border-b border-slate-800 dark:border-zinc-800">
-        <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg shadow-emerald-500/20">
-          A
+        <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg shadow-emerald-500/20 overflow-hidden shrink-0">
+          <img src="https://ibb.co.com/gcH5Bpr" alt="Logo ArusKas" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <span class="hidden">A</span>
         </div>
         <div>
           <div class="font-bold text-base tracking-tight text-white">ArusKas</div>
@@ -147,6 +150,21 @@
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
           <span>Kelola Akun</span>
         </button>
+
+        <div class="pt-2 mt-2 border-t border-slate-800/80 dark:border-zinc-800">
+          <a href="kasdoktoral.html" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800/70 transition">
+            <span class="flex items-center gap-3">
+              <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+              </svg>
+              <span>Kas Doktoral</span>
+            </span>
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+            </svg>
+          </a>
+        </div>
       </nav>
 
       <!-- Footer Sidebar -->
@@ -174,7 +192,10 @@
         <div class="max-w-5xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-3">
           <!-- Kiri: Brand & Selector Akun -->
           <div class="flex items-center gap-2 min-w-0">
-            <div class="md:hidden w-8 h-8 rounded-lg bg-emerald-600 text-white font-black flex items-center justify-center shrink-0">A</div>
+            <div class="md:hidden w-8 h-8 rounded-lg bg-emerald-600 text-white font-black flex items-center justify-center shrink-0 overflow-hidden">
+              <img src="https://ibb.co.com/gcH5Bpr" alt="Logo ArusKas" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+              <span class="hidden">A</span>
+            </div>
             <button onclick="openAccountModal()" class="h-9 flex items-center gap-2 px-2.5 sm:px-3 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200/70 dark:hover:bg-zinc-700/70 transition min-w-0">
               <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
               <span id="headerAccountTitle" class="font-bold text-sm sm:text-base truncate max-w-[110px] sm:max-w-[200px]">Kas Utama</span>
@@ -364,11 +385,12 @@
           - Keluar
         </button>
       </div>
-      <div class="grid grid-cols-4 text-[10px] font-semibold text-slate-500 dark:text-zinc-400 text-center">
+      <div class="grid grid-cols-5 text-[10px] font-semibold text-slate-500 dark:text-zinc-400 text-center">
         <button onclick="switchView('transactions')" class="mobile-nav-btn py-1 text-emerald-600 dark:text-emerald-400" data-mnav="transactions">Mutasi</button>
         <button onclick="switchView('calendar')" class="mobile-nav-btn py-1" data-mnav="calendar">Kalender</button>
         <button onclick="switchView('summary')" class="mobile-nav-btn py-1" data-mnav="summary">Ringkasan</button>
         <button onclick="openAccountModal()" class="py-1">Akun</button>
+        <a href="kasdoktoral.html" class="py-1 text-emerald-600 dark:text-emerald-400 font-bold">Doktoral</a>
       </div>
     </div>
 
@@ -1733,7 +1755,7 @@
       }));
 
       const wb = XLSX.utils.book_new();
-      const ws = XLSX.utils.json_to_sheet(sheetData);
+      const ws = XLSX.utils.book_new ? XLSX.utils.json_to_sheet(sheetData) : null;
       XLSX.utils.book_append_sheet(wb, ws, state.currentAccount.substring(0, 30));
       XLSX.writeFile(wb, `Laporan_${state.currentAccount.replace(/\s+/g, '_')}_${toIsoDate(new Date())}.xlsx`);
       closeModal('exportModal');
