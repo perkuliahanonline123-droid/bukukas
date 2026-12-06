@@ -56,17 +56,17 @@
 
     <!-- ==================== SIDEBAR DESKTOP ==================== -->
     <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-slate-900 dark:bg-zinc-900 text-slate-100 border-r border-slate-800 dark:border-zinc-800 z-30">
-      <div class="px-5 py-5 flex items-center gap-3 border-b border-slate-800 dark:border-zinc-800">
-        <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg shadow-emerald-500/20">
-          D
+      <a href="./" class="px-5 py-5 flex items-center gap-3 border-b border-slate-800 dark:border-zinc-800 hover:bg-slate-800/40 transition group" title="Kembali ke Beranda">
+        <div class="w-9 h-9 rounded-xl bg-white/10 overflow-hidden flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/10">
+          <img src="https://i.ibb.co.com/gcH5Bpr/logo.png" alt="Logo" class="w-full h-full object-contain" onerror="this.onerror=null; this.parentElement.innerHTML='<span class=\'w-full h-full bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-lg\'>D</span>';" />
         </div>
         <div>
-          <div class="font-bold text-base tracking-tight text-white">DataTrack</div>
+          <div class="font-bold text-base tracking-tight text-white group-hover:text-emerald-400 transition">DataTrack</div>
           <div class="text-[11px] text-slate-400">Sistem Pencatatan &amp; Rekap</div>
         </div>
-      </div>
+      </a>
 
-      <!-- Pemilih Grup Aktif -->
+      <!-- Pemilih Akun Aktif -->
       <div class="p-4 border-b border-slate-800 dark:border-zinc-800">
         <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 mb-1.5">Akun Aktif</div>
         <button onclick="openGroupModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800/90 dark:bg-zinc-800 hover:bg-slate-800 border border-slate-700/70 transition text-left">
@@ -123,9 +123,11 @@
       <!-- Top Header Bar -->
       <header class="sticky top-0 z-20 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800">
         <div class="max-w-5xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-3">
-          <!-- Kiri: Brand & Selector Grup -->
+          <!-- Kiri: Brand & Selector Akun -->
           <div class="flex items-center gap-2 min-w-0">
-            <div class="md:hidden w-8 h-8 rounded-lg bg-emerald-600 text-white font-black flex items-center justify-center shrink-0">D</div>
+            <a href="./" class="md:hidden w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center shrink-0" title="Kembali ke Beranda">
+              <img src="https://i.ibb.co.com/gcH5Bpr/logo.png" alt="Logo" class="w-full h-full object-contain" onerror="this.onerror=null; this.parentElement.innerHTML='<span class=\'w-full h-full bg-emerald-600 text-white font-black flex items-center justify-center\'>D</span>';" />
+            </a>
             <button onclick="openGroupModal()" class="h-9 flex items-center gap-2 px-2.5 sm:px-3 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200/70 dark:hover:bg-zinc-700/70 transition min-w-0">
               <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
               <span id="headerGroupTitle" class="font-bold text-sm sm:text-base truncate max-w-[110px] sm:max-w-[200px]">Umum</span>
@@ -282,10 +284,10 @@
           </div>
         </section>
 
-        <!-- ==================== VIEW 3: RINGKASAN PER GRUP & HARIAN ==================== -->
+        <!-- ==================== VIEW 3: RINGKASAN PER AKUN & HARIAN ==================== -->
         <section id="viewSummary" class="hidden space-y-4">
           <div class="bg-white dark:bg-zinc-900 p-1.5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 inline-flex gap-1">
-            <button id="tabSumGroups" onclick="setSummarySubTab('groups')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white dark:bg-emerald-600">Ringkasan per Grup</button>
+            <button id="tabSumGroups" onclick="setSummarySubTab('groups')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white dark:bg-emerald-600">Ringkasan per Akun</button>
             <button id="tabSumDaily" onclick="setSummarySubTab('daily')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-zinc-400">Ikhtisar Harian</button>
           </div>
 
@@ -657,7 +659,7 @@
 
     async function syncWithServerVersionCheck() {
       if (!isGasUrlConfigured()) {
-        showSyncBanner('Konfigurasi GAS_URL di index.html terlebih dahulu', false);
+        showSyncBanner('Konfigurasi GAS_URL terlebih dahulu', false);
         return;
       }
       try {
@@ -686,7 +688,7 @@
 
     async function forceRefreshAllDevices() {
       if (!isGasUrlConfigured()) {
-        showSyncBanner('Konfigurasi GAS_URL di index.html terlebih dahulu', false, 3000);
+        showSyncBanner('Konfigurasi GAS_URL terlebih dahulu', false, 3000);
         return;
       }
       if (state.isRefreshing) return;
@@ -772,9 +774,9 @@
       return { start: null, end: null, label: 'Semua Periode' };
     }
 
-    function getGroupRecordsWithRunningBalance(groupName) {
+    function getGroupRecordsWithRunningBalance(accountName) {
       const list = (state.data.records || [])
-        .filter(r => r.grup === groupName)
+        .filter(r => r.grup === accountName)
         .slice()
         .sort((a, b) => `${a.tanggal} ${a.waktu || '00:00'}`.localeCompare(`${b.tanggal} ${b.waktu || '00:00'}`));
 
@@ -786,11 +788,11 @@
     }
 
     function getFilteredRecords() {
-      const allGroupRec = getGroupRecordsWithRunningBalance(state.currentGroup);
+      const allAccountRec = getGroupRecordsWithRunningBalance(state.currentGroup);
       const bounds = getPeriodBounds();
       const q = state.searchQuery.trim().toLowerCase();
 
-      return allGroupRec.filter(r => {
+      return allAccountRec.filter(r => {
         if (bounds.start && r.tanggal < bounds.start) return false;
         if (bounds.end && r.tanggal > bounds.end) return false;
         if (q) {
@@ -807,8 +809,8 @@
       const sbName = document.getElementById('sidebarGroupName');
       if (sbName) sbName.textContent = state.currentGroup;
 
-      const allGrp = getGroupRecordsWithRunningBalance(state.currentGroup);
-      const latestBal = allGrp.length > 0 ? allGrp[allGrp.length - 1].runningBalance : 0;
+      const allAcc = getGroupRecordsWithRunningBalance(state.currentGroup);
+      const latestBal = allAcc.length > 0 ? allAcc[allAcc.length - 1].runningBalance : 0;
       const sbBal = document.getElementById('sidebarGroupBal');
       if (sbBal) sbBal.textContent = `Saldo: ${formatNum(latestBal)}`;
 
@@ -880,20 +882,20 @@
       }
 
       const displayList = filtered.slice().reverse();
-      const groups = {};
+      const dateGroups = {};
       displayList.forEach(rec => {
-        if (!groups[rec.tanggal]) groups[rec.tanggal] = [];
-        groups[rec.tanggal].push(rec);
+        if (!dateGroups[rec.tanggal]) dateGroups[rec.tanggal] = [];
+        dateGroups[rec.tanggal].push(rec);
       });
 
       let html = '';
-      Object.keys(groups).forEach(dateKey => {
+      Object.keys(dateGroups).forEach(dateKey => {
         html += `
           <div class="bg-slate-50/90 dark:bg-zinc-800/40 px-4 py-1.5 text-xs font-bold text-slate-600 dark:text-zinc-300">
             ${formatDateLongID(dateKey)}
           </div>`;
 
-        groups[dateKey].forEach(rec => {
+        dateGroups[dateKey].forEach(rec => {
           const isIn = (Number(rec.masuk) || 0) > 0;
           const lampiranIcon = rec.lampiranUrl
             ? `<a href="${escapeAttr(rec.lampiranUrl)}" target="_blank" onclick="event.stopPropagation()" class="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold" title="Lihat Lampiran">📎 Lampiran</a>`
@@ -937,10 +939,10 @@
       document.getElementById('calendarMonthLabel').textContent =
         `${formatDateShortID(firstDay)} — ${formatDateShortID(lastDay)}`;
 
-      const grpRec = getGroupRecordsWithRunningBalance(state.currentGroup);
+      const accRec = getGroupRecordsWithRunningBalance(state.currentGroup);
       const startIso = toIsoDate(firstDay);
       const endIso = toIsoDate(lastDay);
-      const monthRec = grpRec.filter(r => r.tanggal >= startIso && r.tanggal <= endIso);
+      const monthRec = accRec.filter(r => r.tanggal >= startIso && r.tanggal <= endIso);
 
       const dailyMap = {};
       let monthIn = 0, monthOut = 0;
@@ -1008,37 +1010,37 @@
       renderCalendarView();
     }
 
-    // ==================== RINGKASAN PER GRUP & HARIAN ====================
+    // ==================== RINGKASAN PER AKUN & HARIAN ====================
     function renderSummaryView() {
-      const grpContainer = document.getElementById('summaryGroupsContent');
+      const accContainer = document.getElementById('summaryGroupsContent');
       let grandIn = 0, grandOut = 0;
 
-      grpContainer.innerHTML = state.data.groups.map(grp => {
-        const recs = (state.data.records || []).filter(r => r.grup === grp);
-        let gIn = 0, gOut = 0;
-        recs.forEach(r => { gIn += Number(r.masuk) || 0; gOut += Number(r.keluar) || 0; });
-        grandIn += gIn;
-        grandOut += gOut;
-        const gBal = gIn - gOut;
+      accContainer.innerHTML = state.data.groups.map(acc => {
+        const recs = (state.data.records || []).filter(r => r.grup === acc);
+        let aIn = 0, aOut = 0;
+        recs.forEach(r => { aIn += Number(r.masuk) || 0; aOut += Number(r.keluar) || 0; });
+        grandIn += aIn;
+        grandOut += aOut;
+        const aBal = aIn - aOut;
 
         return `
-          <div onclick="selectGroup('${escapeAttr(grp)}'); switchView('records')" class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-slate-200/80 dark:border-zinc-800 shadow-sm hover:border-emerald-500 cursor-pointer transition">
+          <div onclick="selectGroup('${escapeAttr(acc)}'); switchView('records')" class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-slate-200/80 dark:border-zinc-800 shadow-sm hover:border-emerald-500 cursor-pointer transition">
             <div class="flex items-center justify-between mb-3">
-              <span class="font-extrabold text-sm">${escapeHtml(grp)}</span>
+              <span class="font-extrabold text-sm">${escapeHtml(acc)}</span>
               <span class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">${recs.length} data &rsaquo;</span>
             </div>
             <div class="grid grid-cols-3 text-center pt-2.5 border-t border-slate-100 dark:border-zinc-800">
               <div>
                 <div class="text-[10px] text-slate-400">Total Masuk</div>
-                <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400">${formatNum(gIn)}</div>
+                <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400">${formatNum(aIn)}</div>
               </div>
               <div>
                 <div class="text-[10px] text-slate-400">Total Keluar</div>
-                <div class="text-xs font-bold text-rose-600 dark:text-rose-400">${formatNum(gOut)}</div>
+                <div class="text-xs font-bold text-rose-600 dark:text-rose-400">${formatNum(aOut)}</div>
               </div>
               <div>
                 <div class="text-[10px] text-slate-400">Saldo</div>
-                <div class="text-xs font-bold ${gBal >= 0 ? 'text-slate-900 dark:text-white' : 'text-rose-600'}">${formatNum(gBal)}</div>
+                <div class="text-xs font-bold ${aBal >= 0 ? 'text-slate-900 dark:text-white' : 'text-rose-600'}">${formatNum(aBal)}</div>
               </div>
             </div>
           </div>`;
@@ -1076,14 +1078,14 @@
 
     function setSummarySubTab(tab) {
       state.summarySubTab = tab;
-      const isGrp = tab === 'groups';
-      document.getElementById('summaryGroupsContent').classList.toggle('hidden', !isGrp);
-      document.getElementById('summaryDailyContent').classList.toggle('hidden', isGrp);
+      const isAcc = tab === 'groups';
+      document.getElementById('summaryGroupsContent').classList.toggle('hidden', !isAcc);
+      document.getElementById('summaryDailyContent').classList.toggle('hidden', isAcc);
 
-      document.getElementById('tabSumGroups').className = isGrp
+      document.getElementById('tabSumGroups').className = isAcc
         ? 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white dark:bg-emerald-600'
         : 'px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-zinc-400';
-      document.getElementById('tabSumDaily').className = !isGrp
+      document.getElementById('tabSumDaily').className = !isAcc
         ? 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white dark:bg-emerald-600'
         : 'px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-zinc-400';
     }
@@ -1391,7 +1393,7 @@
       const dir = document.getElementById('recDirection').value;
       const amount = Number(document.getElementById('recAmount').value) || 0;
       const desc = document.getElementById('recDesc').value.trim();
-      const group = existingRec ? existingRec.grup : state.currentGroup;
+      const account = existingRec ? existingRec.grup : state.currentGroup;
       const date = document.getElementById('recDate').value;
       const time = document.getElementById('recTime').value;
       const existingLampiranUrl = document.getElementById('recExistingLampiranUrl').value;
@@ -1411,7 +1413,7 @@
         id,
         tanggal: date,
         waktu: time,
-        grup: group,
+        grup: account,
         catatan: finalDesc,
         masuk: dir === 'in' ? amount : 0,
         keluar: dir === 'out' ? amount : 0,
@@ -1420,7 +1422,7 @@
       };
 
       const updated = JSON.parse(JSON.stringify(state.data));
-      if (!updated.groups.includes(group)) updated.groups.push(group);
+      if (!updated.groups.includes(account)) updated.groups.push(account);
 
       const idx = updated.records.findIndex(r => r.id === id);
       const localCopy = { ...recObj };
@@ -1483,7 +1485,7 @@
       }
     }
 
-    // ==================== KELOLA GRUP ====================
+    // ==================== KELOLA AKUN ====================
     function openGroupModal() {
       state.editGroupMode = false;
       document.getElementById('btnToggleEditGroup').textContent = 'Edit';
@@ -1505,32 +1507,32 @@
       const listEl = document.getElementById('groupModalList');
       const filtered = (state.data.groups || []).filter(g => g.toLowerCase().includes(q));
 
-      listEl.innerHTML = filtered.map(grp => {
-        const isCurrent = grp === state.currentGroup;
-        const recs = (state.data.records || []).filter(r => r.grup === grp);
+      listEl.innerHTML = filtered.map(acc => {
+        const isCurrent = acc === state.currentGroup;
+        const recs = (state.data.records || []).filter(r => r.grup === acc);
         const bal = recs.reduce((sum, r) => sum + (Number(r.masuk) || 0) - (Number(r.keluar) || 0), 0);
 
         if (state.editGroupMode) {
           return `
             <div class="flex items-center justify-between px-4 py-3">
-              <span class="text-xs font-bold">${escapeHtml(grp)}</span>
+              <span class="text-xs font-bold">${escapeHtml(acc)}</span>
               <div class="flex items-center gap-1.5">
-                <button onclick="promptRenameGroup('${escapeAttr(grp)}')" class="text-[11px] px-2 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold">Ubah</button>
-                ${state.data.groups.length > 1 ? `<button onclick="deleteGroup('${escapeAttr(grp)}')" class="text-[11px] px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold">Hapus</button>` : ''}
+                <button onclick="promptRenameGroup('${escapeAttr(acc)}')" class="text-[11px] px-2 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold">Ubah</button>
+                ${state.data.groups.length > 1 ? `<button onclick="deleteGroup('${escapeAttr(acc)}')" class="text-[11px] px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold">Hapus</button>` : ''}
               </div>
             </div>`;
         }
 
         return `
-          <button onclick="selectGroup('${escapeAttr(grp)}')" class="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-zinc-800 transition ${isCurrent ? 'bg-emerald-50/70 dark:bg-emerald-950/30 font-bold text-emerald-700 dark:text-emerald-400' : ''}">
-            <span class="text-xs sm:text-sm">${escapeHtml(grp)}</span>
+          <button onclick="selectGroup('${escapeAttr(acc)}')" class="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-zinc-800 transition ${isCurrent ? 'bg-emerald-50/70 dark:bg-emerald-950/30 font-bold text-emerald-700 dark:text-emerald-400' : ''}">
+            <span class="text-xs sm:text-sm">${escapeHtml(acc)}</span>
             <span class="text-xs font-bold ${bal >= 0 ? 'text-slate-500' : 'text-rose-500'}">${formatNum(bal)}</span>
           </button>`;
       }).join('');
     }
 
-    function selectGroup(grp) {
-      state.currentGroup = grp;
+    function selectGroup(acc) {
+      state.currentGroup = acc;
       closeModal('groupModal');
       renderAll();
     }
@@ -1555,7 +1557,7 @@
 
       if (!isGasUrlConfigured()) return;
 
-      showSyncBanner(`Menambahkan grup "${name}"...`, true);
+      showSyncBanner(`Menambahkan akun "${name}"...`, true);
       try {
         const res = await fetch(GAS_URL, {
           method: 'POST',
@@ -1573,7 +1575,7 @@
     }
 
     async function promptRenameGroup(oldName) {
-      const newName = prompt('Ubah nama grup:', oldName);
+      const newName = prompt('Ubah nama akun:', oldName);
       if (!newName || newName.trim() === '' || newName.trim() === oldName) return;
       const clean = newName.trim();
 
@@ -1588,7 +1590,7 @@
 
       if (!isGasUrlConfigured()) return;
 
-      showSyncBanner('Memperbarui nama grup...', true);
+      showSyncBanner('Memperbarui nama akun...', true);
       try {
         const res = await fetch(GAS_URL, {
           method: 'POST',
@@ -1606,7 +1608,7 @@
     }
 
     async function deleteGroup(name) {
-      if (!confirm(`Hapus grup "${name}"?`)) return;
+      if (!confirm(`Hapus akun "${name}"?`)) return;
       const updated = JSON.parse(JSON.stringify(state.data));
       updated.groups = updated.groups.filter(g => g !== name);
       if (state.currentGroup === name) state.currentGroup = updated.groups[0] || 'Umum';
@@ -1617,7 +1619,7 @@
 
       if (!isGasUrlConfigured()) return;
 
-      showSyncBanner('Menghapus grup...', true);
+      showSyncBanner('Menghapus akun...', true);
       try {
         const res = await fetch(GAS_URL, {
           method: 'POST',
@@ -1640,7 +1642,7 @@
       const sheetData = rows.map(r => ({
         'Tanggal': r.tanggal,
         'Waktu': r.waktu,
-        'Grup': r.grup,
+        'Akun': r.grup,
         'Catatan': r.catatan,
         'Masuk': Number(r.masuk) || 0,
         'Keluar': Number(r.keluar) || 0,
