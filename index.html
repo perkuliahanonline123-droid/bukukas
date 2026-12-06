@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ArusKas — Pencatatan Keuangan</title>
-  <link rel="icon" href="https://ibb.co.com/gcH5Bpr" />
+  <link rel="icon" href="https://i.ibb.co.com/gcH5Bpr/logo.png" />
   <script>
     (function () {
       try {
@@ -70,7 +70,7 @@
     <div id="lockCard" class="w-full max-w-sm bg-white dark:bg-zinc-900 rounded-3xl p-6 sm:p-7 shadow-xl border border-slate-200/80 dark:border-zinc-800 animate-modal">
       <div class="flex flex-col items-center text-center mb-6">
         <div class="w-12 h-12 rounded-2xl bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-2xl shadow-lg shadow-emerald-500/25 mb-3 overflow-hidden">
-          <img src="https://ibb.co.com/gcH5Bpr" alt="Logo ArusKas" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <img src="https://i.ibb.co.com/gcH5Bpr/logo.png" alt="Logo ArusKas" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
           <span class="hidden">A</span>
         </div>
         <h1 class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">ArusKas</h1>
@@ -109,7 +109,7 @@
     <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-slate-900 dark:bg-zinc-900 text-slate-100 border-r border-slate-800 dark:border-zinc-800 z-30">
       <div class="px-5 py-5 flex items-center gap-3 border-b border-slate-800 dark:border-zinc-800">
         <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg shadow-emerald-500/20 overflow-hidden shrink-0">
-          <img src="https://ibb.co.com/gcH5Bpr" alt="Logo ArusKas" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <img src="https://i.ibb.co.com/gcH5Bpr/logo.png" alt="Logo ArusKas" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
           <span class="hidden">A</span>
         </div>
         <div>
@@ -193,7 +193,7 @@
           <!-- Kiri: Brand & Selector Akun -->
           <div class="flex items-center gap-2 min-w-0">
             <div class="md:hidden w-8 h-8 rounded-lg bg-emerald-600 text-white font-black flex items-center justify-center shrink-0 overflow-hidden">
-              <img src="https://ibb.co.com/gcH5Bpr" alt="Logo ArusKas" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+              <img src="https://i.ibb.co.com/gcH5Bpr/logo.png" alt="Logo ArusKas" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
               <span class="hidden">A</span>
             </div>
             <button onclick="openAccountModal()" class="h-9 flex items-center gap-2 px-2.5 sm:px-3 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200/70 dark:hover:bg-zinc-700/70 transition min-w-0">
@@ -1755,7 +1755,7 @@
       }));
 
       const wb = XLSX.utils.book_new();
-      const ws = XLSX.utils.book_new ? XLSX.utils.json_to_sheet(sheetData) : null;
+      const ws = XLSX.utils.json_to_sheet(sheetData);
       XLSX.utils.book_append_sheet(wb, ws, state.currentAccount.substring(0, 30));
       XLSX.writeFile(wb, `Laporan_${state.currentAccount.replace(/\s+/g, '_')}_${toIsoDate(new Date())}.xlsx`);
       closeModal('exportModal');
