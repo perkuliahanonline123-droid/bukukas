@@ -57,9 +57,7 @@
     <!-- ==================== SIDEBAR DESKTOP ==================== -->
     <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-slate-900 dark:bg-zinc-900 text-slate-100 border-r border-slate-800 dark:border-zinc-800 z-30">
       <a href="./" class="px-5 py-5 flex items-center gap-3 border-b border-slate-800 dark:border-zinc-800 hover:bg-slate-800/40 transition group" title="Kembali ke Beranda">
-        <div class="w-9 h-9 rounded-xl bg-white/10 overflow-hidden flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/10">
-          <img src="https://i.ibb.co.com/gcH5Bpr/logo.png" alt="Logo" class="w-full h-full object-contain" onerror="this.onerror=null; this.parentElement.innerHTML='<span class=\'w-full h-full bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-lg\'>D</span>';" />
-        </div>
+        <img src="https://i.ibb.co.com/wF9Pc1SX/hakim.png" alt="Logo" class="w-9 h-9 rounded-full object-cover shrink-0" />
         <div>
           <div class="font-bold text-base tracking-tight text-white group-hover:text-emerald-400 transition">DataTrack</div>
           <div class="text-[11px] text-slate-400">Sistem Pencatatan &amp; Rekap</div>
@@ -125,8 +123,8 @@
         <div class="max-w-5xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-3">
           <!-- Kiri: Brand & Selector Akun -->
           <div class="flex items-center gap-2 min-w-0">
-            <a href="./" class="md:hidden w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center shrink-0" title="Kembali ke Beranda">
-              <img src="https://i.ibb.co.com/gcH5Bpr/logo.png" alt="Logo" class="w-full h-full object-contain" onerror="this.onerror=null; this.parentElement.innerHTML='<span class=\'w-full h-full bg-emerald-600 text-white font-black flex items-center justify-center\'>D</span>';" />
+            <a href="./" class="md:hidden shrink-0" title="Kembali ke Beranda">
+              <img src="https://i.ibb.co.com/wF9Pc1SX/hakim.png" alt="Logo" class="w-8 h-8 rounded-full object-cover" />
             </a>
             <button onclick="openGroupModal()" class="h-9 flex items-center gap-2 px-2.5 sm:px-3 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200/70 dark:hover:bg-zinc-700/70 transition min-w-0">
               <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
@@ -876,6 +874,7 @@
         container.innerHTML = `
           <div class="py-16 px-6 text-center text-slate-400 dark:text-zinc-500">
             <div class="text-sm font-bold text-slate-600 dark:text-zinc-300">Belum ada catatan data</div>
+            <div class="text-xs mt-1">Gunakan tombol <b>+ Masuk</b> atau <b>- Keluar</b> untuk mulai mencatat, atau isi langsung di Spreadsheet.</div>
           </div>`;
         return;
       }
