@@ -68,7 +68,7 @@
 
       <!-- Pemilih Grup Aktif -->
       <div class="p-4 border-b border-slate-800 dark:border-zinc-800">
-        <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 mb-1.5">Grup Aktif</div>
+        <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 mb-1.5">Akun Aktif</div>
         <button onclick="openGroupModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800/90 dark:bg-zinc-800 hover:bg-slate-800 border border-slate-700/70 transition text-left">
           <div class="min-w-0">
             <div id="sidebarGroupName" class="font-semibold text-sm text-white truncate">Umum</div>
@@ -96,7 +96,7 @@
         </button>
         <button onclick="openGroupModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800/70 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-          <span>Kelola Grup</span>
+          <span>Kelola Akun</span>
         </button>
       </nav>
 
@@ -319,7 +319,7 @@
         <button onclick="switchView('records')" class="mobile-nav-btn py-1 text-emerald-600 dark:text-emerald-400" data-mnav="records">Daftar</button>
         <button onclick="switchView('calendar')" class="mobile-nav-btn py-1" data-mnav="calendar">Kalender</button>
         <button onclick="switchView('summary')" class="mobile-nav-btn py-1" data-mnav="summary">Ringkasan</button>
-        <button onclick="openGroupModal()" class="py-1">Grup</button>
+        <button onclick="openGroupModal()" class="py-1">Akun</button>
       </div>
     </div>
 
@@ -481,11 +481,11 @@
       </div>
     </div>
 
-    <!-- ==================== MODAL: KELOLA GRUP ==================== -->
+    <!-- ==================== MODAL: KELOLA AKUN ==================== -->
     <div id="groupModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
       <div class="bg-white dark:bg-zinc-900 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 dark:border-zinc-800 overflow-hidden animate-modal">
         <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 dark:border-zinc-800">
-          <span class="font-extrabold text-sm">Pilih atau Tambah Grup</span>
+          <span class="font-extrabold text-sm">Pilih atau Tambah Akun</span>
           <div class="flex items-center gap-2">
             <button id="btnToggleEditGroup" onclick="toggleEditGroupMode()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-xs font-bold">Edit</button>
             <button onclick="closeModal('groupModal')" class="text-slate-400 hover:text-slate-600">
@@ -495,18 +495,18 @@
         </div>
 
         <div class="p-3 border-b border-slate-100 dark:border-zinc-800">
-          <input id="groupSearchInput" type="text" oninput="renderGroupList()" placeholder="Cari nama grup..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:border-emerald-500" />
+          <input id="groupSearchInput" type="text" oninput="renderGroupList()" placeholder="Cari nama akun..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:border-emerald-500" />
         </div>
 
         <div id="groupModalList" class="max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800"></div>
 
         <div class="p-3 bg-slate-50 dark:bg-zinc-950 border-t border-slate-100 dark:border-zinc-800">
           <div id="newGroupInputRow" class="hidden mb-2 flex gap-2">
-            <input id="newGroupNameInput" type="text" placeholder="Nama grup baru..." class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus:outline-none" />
+            <input id="newGroupNameInput" type="text" placeholder="Nama akun baru..." class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus:outline-none" />
             <button onclick="saveNewGroup()" class="px-3.5 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl">Buat</button>
           </div>
           <button id="btnShowAddGroup" onclick="showNewGroupInput()" class="w-full py-2.5 bg-slate-900 dark:bg-emerald-600 text-white font-bold text-xs rounded-xl">
-            + Tambah Grup Baru
+            + Tambah Akun Baru
           </button>
         </div>
       </div>
