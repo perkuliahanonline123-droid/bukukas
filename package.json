@@ -1,0 +1,12 @@
+{
+  "name": "bukukas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ArusKas - pencatatan keuangan statis dengan sinkronisasi Google Apps Script",
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.js -i src/tailwind.css -o assets/css/tailwind.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}
