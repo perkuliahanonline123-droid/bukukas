@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ArusKas — Pencatatan Keuangan</title>
-  <link rel="icon" href="https://i.ibb.co.com/wF9Pc1SX/hakim.png" />
+  <link rel="icon" href="assets/img/logo.png" />
   <script>
     (function () {
       try {
@@ -17,29 +17,10 @@
       } catch (e) {}
     })();
   </script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-              900: '#064e3b'
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script defer src="assets/js/xlsx.full.min.js"></script>
+  <script defer src="assets/js/jspdf.umd.min.js"></script>
+  <script defer src="assets/js/jspdf.plugin.autotable.min.js"></script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
     body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -70,7 +51,7 @@
     <div id="lockCard" class="w-full max-w-sm bg-white dark:bg-zinc-900 rounded-3xl p-6 sm:p-7 shadow-xl border border-slate-200/80 dark:border-zinc-800 animate-modal">
       <div class="flex flex-col items-center text-center mb-6">
         <div class="w-14 h-14 rounded-full flex items-center justify-center mb-3 overflow-hidden">
-          <img src="https://i.ibb.co.com/wF9Pc1SX/hakim.png" alt="Logo ArusKas" class="w-full h-full object-cover rounded-full" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <img src="assets/img/logo.png" alt="Logo ArusKas" class="w-full h-full object-cover rounded-full" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
           <span class="hidden w-full h-full rounded-full bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-2xl">A</span>
         </div>
         <h1 class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">ArusKas</h1>
@@ -109,7 +90,7 @@
     <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-slate-900 dark:bg-zinc-900 text-slate-100 border-r border-slate-800 dark:border-zinc-800 z-30">
       <div class="px-5 py-5 flex items-center gap-3 border-b border-slate-800 dark:border-zinc-800">
         <div class="w-9 h-9 rounded-full flex items-center justify-center overflow-hidden shrink-0">
-          <img src="https://i.ibb.co.com/wF9Pc1SX/hakim.png" alt="Logo ArusKas" class="w-full h-full object-cover rounded-full" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <img src="assets/img/logo.png" alt="Logo ArusKas" class="w-full h-full object-cover rounded-full" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
           <span class="hidden w-full h-full rounded-full bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-lg">A</span>
         </div>
         <div>
@@ -192,7 +173,7 @@
           <!-- Kiri: Brand & Selector Akun -->
           <div class="flex items-center gap-2 min-w-0">
             <div class="md:hidden w-8 h-8 rounded-full flex items-center justify-center shrink-0 overflow-hidden">
-              <img src="https://i.ibb.co.com/wF9Pc1SX/hakim.png" alt="Logo ArusKas" class="w-full h-full object-cover rounded-full" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+              <img src="assets/img/logo.png" alt="Logo ArusKas" class="w-full h-full object-cover rounded-full" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
               <span class="hidden w-full h-full rounded-full bg-emerald-600 text-white font-black flex items-center justify-center">A</span>
             </div>
             <button onclick="openAccountModal()" class="h-9 flex items-center gap-2 px-2.5 sm:px-3 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200/70 dark:hover:bg-zinc-700/70 transition min-w-0">
