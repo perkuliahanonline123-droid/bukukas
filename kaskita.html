@@ -285,6 +285,14 @@
         </section>
 
       </div>
+
+      <!-- Footer -->
+      <footer class="mt-auto w-full max-w-5xl mx-auto px-3 sm:px-4 pt-5 text-center text-[11px] text-slate-500 dark:text-zinc-400">
+        <span class="inline-flex items-center gap-1.5">
+          Jumlah pengunjung:
+          <strong id="visitorCount" class="font-bold text-slate-700 dark:text-zinc-200 tabular-nums">…</strong>
+        </span>
+      </footer>
     </div>
 
     <!-- ==================== FLOATING ACTION & BOTTOM NAV MOBILE ==================== -->
@@ -554,8 +562,26 @@
     const BULAN_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     let syncBannerTimer = null;
 
+    // ==================== JUMLAH PENGUNJUNG ====================
+    const VISITOR_COUNTER_URL = 'https://abacus.jasoncameron.dev/hit/bukukas-tau.vercel.app/visits';
+
+    async function loadVisitorCount() {
+      const el = document.getElementById('visitorCount');
+      if (!el) return;
+      try {
+        const res = await fetch(VISITOR_COUNTER_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        if (typeof json.value !== 'number') throw new Error('Respons tidak valid');
+        el.textContent = json.value.toLocaleString('id-ID');
+      } catch (err) {
+        el.textContent = '—';
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       initTheme();
+      loadVisitorCount();
       loadFromOneYearCache();
       renderAll();
       syncWithServerVersionCheck();
