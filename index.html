@@ -639,6 +639,30 @@
     // ==================== JUMLAH PENGUNJUNG ====================
     const VISITOR_COUNTER_URL = 'https://abacus.jasoncameron.dev/hit/bukukas-tau.vercel.app/visits-index';
 
+    function formatVisitorCount(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return String(value);
+      const abs = Math.abs(num);
+      if (abs < 1000) return num.toLocaleString('id-ID');
+      const units = [
+        { value: 1e12, suffix: 'T' },
+        { value: 1e9, suffix: 'B' },
+        { value: 1e6, suffix: 'M' },
+        { value: 1e3, suffix: 'K' }
+      ];
+      const ringkas = v => (Math.round(v * 10) / 10).toLocaleString('id-ID', { maximumFractionDigits: 1 });
+      for (let i = 0; i < units.length; i++) {
+        if (abs >= units[i].value) {
+          const dibulatkan = Math.round((num / units[i].value) * 10) / 10;
+          if (Math.abs(dibulatkan) >= 1000 && i > 0) {
+            return ringkas(num / units[i - 1].value) + units[i - 1].suffix;
+          }
+          return ringkas(num / units[i].value) + units[i].suffix;
+        }
+      }
+      return num.toLocaleString('id-ID');
+    }
+
     async function loadVisitorCount() {
       const el = document.getElementById('visitorCount');
       if (!el) return;
@@ -647,7 +671,7 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const json = await res.json();
         if (typeof json.value !== 'number') throw new Error('Respons tidak valid');
-        el.textContent = json.value.toLocaleString('id-ID');
+        el.textContent = formatVisitorCount(json.value);
       } catch (err) {
         el.textContent = '—';
       }
