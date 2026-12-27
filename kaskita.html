@@ -565,8 +565,8 @@
     const BULAN_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     let syncBannerTimer = null;
 
-    // ==================== JUMLAH PENGUNJUNG ====================
-    const VISITOR_COUNTER_URL = 'https://abacus.jasoncameron.dev/hit/bukukas-tau.vercel.app/visits-kaskita';
+    // ==================== JUMLAH PENGUNJUNG (mengikuti STAIIS) ====================
+    const VISITOR_COUNTER_URL = 'https://abacus.jasoncameron.dev/hit/staiis/pengunjung';
 
     function formatVisitorCount(value) {
       const num = Number(value);
@@ -584,7 +584,7 @@
       }
     }
 
-    const VISITOR_CACHE_KEY = 'aruskas_visitor_count_kaskita_v1';
+    const VISITOR_CACHE_KEY = 'staiis_visitor_count_v1';
 
     async function loadVisitorCount() {
       const el = document.getElementById('visitorCount');
