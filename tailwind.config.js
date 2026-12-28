@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./index.html', './kaskita.html'],
+  content: ['./index.html', './kaskita/index.html'],
   darkMode: 'class',
   theme: {
     extend: {

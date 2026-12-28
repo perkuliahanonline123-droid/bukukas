@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="id" class="light">
 <head>
+  <base href="/">
+  <script>if(/\/index\.html$/i.test(location.pathname))history.replaceState({}, "", "/" + location.search + location.hash);</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ArusKas — Pencatatan Keuangan</title>
@@ -133,7 +135,7 @@
         </button>
 
         <div class="pt-2 mt-2 border-t border-slate-800/80 dark:border-zinc-800">
-          <a href="kaskita.html" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800/70 transition">
+          <a href="/kaskita/" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-slate-300 hover:bg-slate-800/70 transition">
             <span class="flex items-center gap-3">
               <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
@@ -381,7 +383,7 @@
         <button onclick="switchView('calendar')" class="mobile-nav-btn py-1" data-mnav="calendar">Kalender</button>
         <button onclick="switchView('summary')" class="mobile-nav-btn py-1" data-mnav="summary">Ringkasan</button>
         <button onclick="openAccountModal()" class="py-1">Akun</button>
-        <a href="kaskita.html" class="py-1 text-emerald-600 dark:text-emerald-400 font-bold">Kas Umum</a>
+        <a href="/kaskita/" class="py-1 text-emerald-600 dark:text-emerald-400 font-bold">Kas Umum</a>
       </div>
     </div>
 

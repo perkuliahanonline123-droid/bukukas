@@ -3,14 +3,14 @@
 Aplikasi pencatatan keuangan statis (satu halaman) dengan sinkronisasi ke
 Google Sheets melalui Google Apps Script.
 
-- `index.html` — versi dengan layar sandi per perangkat.
-- `kaskita.html` — versi tanpa layar sandi.
+- `index.html` — versi dengan layar sandi per perangkat (URL `/`).
+- `kaskita/index.html` — versi tanpa layar sandi (URL `/kaskita/`); `kaskita.html` hanya redirect lama ke `/kaskita/`.
 - `assets/` — CSS hasil build, pustaka pihak ketiga, dan logo (semua lokal, tanpa CDN).
 
 ## Menjalankan
 
-Buka `index.html` atau `kaskita.html` langsung di browser, atau sajikan folder
-ini dengan web server statis apa pun (mis. `npx serve .`).
+Sajikan folder ini dengan web server statis apa pun (mis. `npx serve .`), lalu
+buka `/` atau `/kaskita/`. (`vercel.json` memakai `trailingSlash: true` seperti staiis.)
 
 ## Build CSS
 
